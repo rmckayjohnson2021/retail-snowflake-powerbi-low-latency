@@ -55,5 +55,5 @@ or use of real customer data. Preserve working code and user-authored files.
 
 ## Current repository state
 
-See `docs/AUDIT.md` for observed tools and implementation gaps. Update that audit
+See `docs/solution-status.md` for observed capabilities and implementation gaps. Update that status
 when new evidence supersedes its findings; do not treat planned work as complete.

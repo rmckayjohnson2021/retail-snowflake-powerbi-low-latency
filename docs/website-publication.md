@@ -1,33 +1,24 @@
-# Public retail solution
+# Retail Analytics Studio online
 
-The portfolio case study is designed for retail teams and employers generally:
+[Explore the studio](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/)
+and [try the performance investigation](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/performance/).
 
-- [Retail Analytics Studio](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/)
-- [Performance investigation](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/performance/)
+The website includes the scenario companion, five saved Power BI Desktop
+captures, four native report downloads, SQL results, and investigation tools.
 
-The website hosts a browser scenario companion, actual native Desktop captures,
-a four-project Power BI source ZIP, sanitized SQL evidence, and downloadable
-performance runbooks and capture tools. Portfolio discovery, site search, and
-sitemap entries are maintained in the existing website repository.
+The companion runs JavaScript against the same monthly store snapshot and
+financial definitions as the native Experiment Studio. The native project runs
+DAX in Power BI Desktop. The website is not a Power BI Service embed.
 
-The browser companion executes JavaScript using the native report's embedded
-2,880-row monthly snapshot and financial definitions. It is distinct from the
-native Power BI engine. It has its own independent Decimal reconciliation cases.
-Native projects are downloadable for Desktop; Power BI Service publication and
-an actual Power BI report iframe are separate future deployment work.
+This repository contains the final Experiment Studio and core engineering code.
+The operational report projects are distributed in the website download. The
+website generates that ZIP from the saved local reports; it is not stored in Git.
 
-The website packager uses a selected committed source snapshot, records that
-commit and the ZIP checksum, and includes four explicit native project prefixes.
-Working Desktop edits are preserved locally rather than swept into a release.
-Credentials, account endpoints, local designs, PBIX caches, private telemetry,
-and interview correspondence remain excluded.
+The report snapshots derive from the original 1M source. The 10M SQL benchmark
+is separate. Live Snowflake connector refresh, external-source ingestion,
+incremental updates, and native latency need their own validation. See the
+[ingestion plan](ingestion-validation-plan.md).
 
-The report snapshots still derive from the original 1M source. The isolated 10M
-SQL experiment, its workload-dependent timings, and the fictitious thirty-minute
-incident exercise are identified separately. No employer production outcome,
-SAP integration, or unmeasured native latency improvement is claimed.
-
-Website implementation and deployment instructions live in the existing
-`1to1-agiletech-cloudflare` repository at `docs/retail-studio-publication.md`.
-The site builder reads tracked report assets and public evidence; it needs no
-Snowflake access. Visitors cannot run warehouse workloads through the website.
+Website implementation: `scripts/build-retail-studio.py` and
+`docs/retail-studio-publication.md` in the existing `1to1-agiletech-cloudflare`
+repository, on its `codex/project-portfolio` branch.
