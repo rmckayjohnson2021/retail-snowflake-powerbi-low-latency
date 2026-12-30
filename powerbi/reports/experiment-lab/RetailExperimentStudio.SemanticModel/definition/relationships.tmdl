@@ -1,0 +1,7 @@
+relationship ScenarioMonthly_DimDate
+	fromColumn: ScenarioMonthly.SALE_DATE
+	toColumn: DimDate.SALE_DATE
+
+relationship ScenarioMonthly_DimStore
+	fromColumn: ScenarioMonthly.STORE_KEY
+	toColumn: DimStore.STORE_KEY

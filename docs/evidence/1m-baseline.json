@@ -1,0 +1,58 @@
+{
+  "observed_at_utc": "2026-12-30T17:46:40.759878+00:00",
+  "kind": "live one-million-row baseline validation, not an optimization benchmark",
+  "snowflake_version": "10.44.109",
+  "region": "AWS_US_EAST_2",
+  "warehouse_size": "X-Small",
+  "warehouse_generation": "1",
+  "warehouse_suspended_at_end": true,
+  "requested_rows": 1000000,
+  "actual_rows": 1000000,
+  "baskets": 200000,
+  "net_sales": "26521661.74",
+  "cost_amount": "18488050.69",
+  "units": 1750248,
+  "build_and_validation_client_seconds": 9.124,
+  "checks": [
+    {
+      "check": "baseline row count",
+      "violations": 0
+    },
+    {
+      "check": "unique line IDs",
+      "violations": 0
+    },
+    {
+      "check": "date dimension count",
+      "violations": 0
+    },
+    {
+      "check": "store dimension count",
+      "violations": 0
+    },
+    {
+      "check": "department dimension count",
+      "violations": 0
+    },
+    {
+      "check": "product dimension count",
+      "violations": 0
+    },
+    {
+      "check": "missing or inconsistent foreign keys",
+      "violations": 0
+    },
+    {
+      "check": "financial calculations",
+      "violations": 0
+    },
+    {
+      "check": "basket consistency",
+      "violations": 0
+    }
+  ],
+  "monitor_quota_credits": "2.00",
+  "monitor_reported_used_credits": "0.03",
+  "cost_note": "Cumulative monitor reporting may lag; final metered cost is not yet available. Storage and serverless are outside warehouse monitor scope.",
+  "optimized_tables_created": false
+}

@@ -1,0 +1,25 @@
+{
+  "purpose": "Human-readable configuration; not a native Power BI project file",
+  "tables": [
+    {"name":"DimDate","source":"DIM_DATE","optimizedMode":"Dual","key":"SALE_DATE"},
+    {"name":"DimStore","source":"DIM_STORE","optimizedMode":"Dual","key":"STORE_KEY"},
+    {"name":"DimDepartment","source":"DIM_DEPARTMENT","optimizedMode":"Dual","key":"DEPARTMENT_KEY"},
+    {"name":"DimProduct","source":"DIM_PRODUCT","optimizedMode":"Dual","key":"PRODUCT_KEY"},
+    {"name":"FactSales","source":"FACT_SALES","optimizedMode":"DirectQuery","grain":"line item"},
+    {"name":"AggSalesDaily","source":"AGG_SALES_DAILY","optimizedMode":"Import","grain":"day x store x department"}
+  ],
+  "relationships":[
+    ["DimDate.SALE_DATE","FactSales.SALE_DATE"],
+    ["DimStore.STORE_KEY","FactSales.STORE_KEY"],
+    ["DimDepartment.DEPARTMENT_KEY","FactSales.DEPARTMENT_KEY"],
+    ["DimProduct.PRODUCT_KEY","FactSales.PRODUCT_KEY"],
+    ["DimDate.SALE_DATE","AggSalesDaily.SALE_DATE"],
+    ["DimStore.STORE_KEY","AggSalesDaily.STORE_KEY"],
+    ["DimDepartment.DEPARTMENT_KEY","AggSalesDaily.DEPARTMENT_KEY"]
+  ],
+  "relationshipType":"one-to-many, single direction dimension to fact, active",
+  "aggregationMappings":{
+    "groupBy":["SALE_DATE","STORE_KEY","DEPARTMENT_KEY"],
+    "sum":["QUANTITY","LINE_COUNT","GROSS_SALES","DISCOUNT_AMOUNT","NET_SALES","COST_AMOUNT","PROMO_NET_SALES"]
+  }
+}

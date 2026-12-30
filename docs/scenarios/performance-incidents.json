@@ -1,0 +1,86 @@
+{
+  "kind": "SIMULATED INCIDENT INPUTS — not measured Power BI or BGC telemetry",
+  "reported_symptom_ms": 1800000,
+  "assumptions": [
+    "All durations are deliberately chosen teaching inputs, including candidate durations; they are not predictions or targets.",
+    "Waves and lanes impose explicit dependency barriers. They do not reproduce Power BI's scheduler or its connection settings.",
+    "No queries, connections, sleeps, or artificial load are executed. Real systems can fail or time out instead of completing.",
+    "The original reports and their data remain unchanged. Connected variants described here are hypothetical copies."
+  ],
+  "cases": [
+    {
+      "id": "refresh",
+      "title": "A · Thirty-minute data refresh",
+      "scope": "Hypothetical Snowflake-connected Import copy of Executive Overview; refresh, not report opening.",
+      "hypothesis": "Full-history extraction and local Power Query transformations dominate the refresh.",
+      "supporting_trace": "Refresh history and Query Diagnostics show a broad extract; the emitted SQL lacks the intended date restriction, followed by substantial local processing.",
+      "falsification": "If a narrow folded extract is already fast and model encoding dominates, investigate model size, cardinality, calculated columns, memory, and capacity instead.",
+      "next_test": "Capture emitted SQL, verify date and column pushdown, and compare one bounded partition with the same business totals.",
+      "variants": [
+        {"id": "baseline", "label": "Assumed incident", "waves": 1, "lanes": 1, "change": "Full history and client transformations.", "stages": [
+          {"label": "Connect / provision", "layer": "connection", "ms": 20000},
+          {"label": "Read full history", "layer": "source", "ms": 900000},
+          {"label": "Local transformations", "layer": "power_query", "ms": 600000},
+          {"label": "Model encoding", "layer": "model", "ms": 260000},
+          {"label": "Commit / publish", "layer": "publish", "ms": 20000}
+        ]},
+        {"id": "targeted", "label": "Assumed bounded refresh", "waves": 1, "lanes": 1, "change": "Fold date/column filters, reuse a Snowflake gold aggregate, refresh changed partitions, and reconcile late corrections. Candidate durations are supplied assumptions.", "stages": [
+          {"label": "Connect / provision", "layer": "connection", "ms": 20000},
+          {"label": "Read changed partitions", "layer": "source", "ms": 45000},
+          {"label": "Remaining transformations", "layer": "power_query", "ms": 10000},
+          {"label": "Encode changed partitions", "layer": "model", "ms": 45000},
+          {"label": "Commit / publish", "layer": "publish", "ms": 5000}
+        ]}
+      ]
+    },
+    {
+      "id": "directquery",
+      "title": "B · Thirty-minute DirectQuery page",
+      "scope": "Hypothetical DirectQuery copy of a retail overview: 30 query-producing visuals, ten waves of three. These counts are invented.",
+      "hypothesis": "Repeated source work plus dependent model and display work accumulates across visual waves.",
+      "supporting_trace": "Performance Analyzer contains repeated source-bound visuals. Matching Snowflake queries show the expensive work; UTC timestamps expose queueing and wave dependencies.",
+      "falsification": "If matching SQL is already fast or absent, source ordering alone cannot explain the wait. Inspect DAX, client waiting, capacity, rendering, retries, and the connection path.",
+      "next_test": "Isolate one slow visual, reproduce its generated SQL and DAX, change one bottleneck, then retest the full page with unchanged filters and security.",
+      "variants": [
+        {"id": "baseline", "label": "Assumed incident", "waves": 10, "lanes": 3, "change": "Repeated detail queries and expensive model/display work.", "stages": [
+          {"label": "Source call", "layer": "source", "ms": 120000},
+          {"label": "Model work", "layer": "model", "ms": 40000},
+          {"label": "Display work", "layer": "display", "ms": 20000}
+        ]},
+        {"id": "source_only", "label": "Assumed SQL-only improvement", "waves": 10, "lanes": 3, "change": "Source call drops from 120 to 30 seconds per visual; model/display assumptions remain unchanged. The page still takes fifteen modeled minutes.", "stages": [
+          {"label": "Source call", "layer": "source", "ms": 30000},
+          {"label": "Model work", "layer": "model", "ms": 40000},
+          {"label": "Display work", "layer": "display", "ms": 20000}
+        ]},
+        {"id": "targeted", "label": "Assumed eligible aggregate hits", "waves": 10, "lanes": 3, "change": "All 30 overview queries are assumed to hit a valid imported aggregate, with tuned model/display work. Real routing, RLS, correctness, and freshness must be proved; detail still uses DirectQuery.", "stages": [
+          {"label": "No external call on aggregate hit", "layer": "source", "ms": 0},
+          {"label": "Model work", "layer": "model", "ms": 2000},
+          {"label": "Display work", "layer": "display", "ms": 1000}
+        ]}
+      ]
+    },
+    {
+      "id": "import_model",
+      "title": "C · Thirty-minute Import report",
+      "scope": "Hypothetical regression in the imported Experiment Studio: 30 visual tasks serialize. The actual report has not been observed taking thirty minutes.",
+      "hypothesis": "Model evaluation and display work dominate, with no external Snowflake call during the interaction.",
+      "supporting_trace": "Performance Analyzer and DAX Studio show expensive measures or repeated evaluations; query correlation confirms no external detail requests for this interaction.",
+      "falsification": "If queries are fast but the browser is idle, investigate network assets, memory, client CPU, capacity throttling, errors, or retries. A high Other duration alone is not proof of slow DAX.",
+      "next_test": "Profile the frontier, bridge, conditional formatting, and ranking measures; isolate one expensive calculation and compare equivalent results before/after.",
+      "variants": [
+        {"id": "baseline", "label": "Assumed incident", "waves": 30, "lanes": 1, "change": "Thirty serial visual tasks, each with model and display work.", "stages": [
+          {"label": "Model work", "layer": "model", "ms": 40000},
+          {"label": "Display work", "layer": "display", "ms": 20000}
+        ]},
+        {"id": "source_only", "label": "SQL-only change has no effect", "waves": 30, "lanes": 1, "change": "Changing an unused Snowflake query path cannot improve this modeled Import interaction.", "stages": [
+          {"label": "Model work", "layer": "model", "ms": 40000},
+          {"label": "Display work", "layer": "display", "ms": 20000}
+        ]},
+        {"id": "targeted", "label": "Assumed model / display improvement", "waves": 30, "lanes": 1, "change": "Assume equivalent DAX simplification and less display work. Candidate times are illustrative, not a result achieved in Desktop.", "stages": [
+          {"label": "Model work", "layer": "model", "ms": 1000},
+          {"label": "Display work", "layer": "display", "ms": 500}
+        ]}
+      ]
+    }
+  ]
+}

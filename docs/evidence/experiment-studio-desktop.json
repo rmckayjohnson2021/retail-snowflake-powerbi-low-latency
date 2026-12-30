@@ -1,0 +1,93 @@
+{
+  "report": "RetailExperimentStudio",
+  "date": "2026-12-30",
+  "desktopVersion": "2.161.851.0",
+  "kind": "Observed representative Desktop interactions; separate from native arithmetic checks",
+  "snowflakeQueries": 0,
+  "passed": true,
+  "checks": [
+    {
+      "check": "PBIP opened; embedded data refreshed and both pages rendered",
+      "passed": true
+    },
+    {
+      "check": "Opening Q4 2026 all-store case rendered $1.004M baseline, $1.023M sales, $278.9K contribution and -$16.8K change",
+      "passed": true
+    },
+    {
+      "check": "Changing live duration from four to six weeks updated baseline to $1.505M and contribution change to -$20,721.36 without dataset refresh",
+      "passed": true
+    },
+    {
+      "check": "Reset restored four weeks and the opening financial values",
+      "passed": true
+    },
+    {
+      "check": "East region selection reduced the active cohort to 30 stores and contribution change to -$4,243.69",
+      "passed": true
+    },
+    {
+      "check": "Basket preset preserved East scope and produced -$705.91 contribution change",
+      "passed": true
+    },
+    {
+      "check": "Supplier-savings preset updated contribution change to +$14.7K for all stores",
+      "passed": true
+    },
+    {
+      "check": "Heatmap +5% price / +40% volume applied only those two assumptions; retained East, 25% exposure, 25% substitution, 0.5% variable cost and $50/store fixed cost; resulting contribution change +$7,895.46",
+      "passed": true
+    },
+    {
+      "check": "Top-eight store table displayed ranks one through eight with distinct stores; ranking selector accepted Contribution change",
+      "passed": true
+    },
+    {
+      "check": "Historical scope and live assumptions synchronized to Compare Scenarios",
+      "passed": true
+    },
+    {
+      "check": "Changing only A duration from four to eight weeks changed its East result from +$3.8K to +$8.3K while live and B stayed unchanged",
+      "passed": true
+    },
+    {
+      "check": "Changing only B price from +2% to +3% changed its East result from -$95 to +$909 while live and A stayed unchanged",
+      "passed": true
+    },
+    {
+      "check": "Navigation buttons operated in both directions using Ctrl+Enter after selection",
+      "passed": true
+    },
+    {
+      "check": "Hidden synchronized A/B controls populated the Studio alternative summaries",
+      "passed": true
+    },
+    {
+      "check": "Final comparison used green for positive and warm brown for negative contribution, and Fit to page exposed all eight controls per scenario",
+      "passed": true
+    },
+    {
+      "check": "Saved clean Q4 2026 all-store defaults in PBIP and a local ignored PBIX through native Desktop Save As",
+      "passed": true
+    },
+    {
+      "check": "Closed and reopened the PBIX in a fresh Desktop session; opening values and plots rendered with data already loaded and no refresh or sign-in",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Representative interactions were physically tested; every possible UI sequence was not exercised.",
+    "The 1280 native arithmetic assertions and six ranking scenarios are recorded separately.",
+    "No Service publication, website embedding, GitHub push or performance benchmark was performed."
+  ],
+  "verification_captures_retained_locally": [
+    "../images/experiment-studio/desktop-overview.png",
+    "../images/experiment-studio/desktop-decision-workspace.png",
+    "../images/experiment-studio/desktop-comparison.png"
+  ],
+  "current_owner_supplied_captures": [
+    "../images/reports/report4-1.png",
+    "../images/reports/report4-2.png"
+  ],
+  "capture_note": "Current captures were supplied after saving the reports; the native checks above predate those captures."
+}

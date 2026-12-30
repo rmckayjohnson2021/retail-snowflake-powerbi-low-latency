@@ -1,0 +1,33 @@
+// Create these measures individually on FactSales (not calculated columns).
+Net Sales = SUM(FactSales[NET_SALES])
+
+Gross Sales = SUM(FactSales[GROSS_SALES])
+
+Discount Amount = SUM(FactSales[DISCOUNT_AMOUNT])
+
+Cost of Goods = SUM(FactSales[COST_AMOUNT])
+
+Gross Profit = ROUND([Net Sales] - [Cost of Goods], 2)
+
+Gross Margin % = DIVIDE([Gross Profit], [Net Sales])
+
+Units Sold = SUM(FactSales[QUANTITY])
+
+Line Items = SUM(FactSales[LINE_COUNT])
+
+Promo Sales = SUM(FactSales[PROMO_NET_SALES])
+
+Promo Sales % = DIVIDE([Promo Sales], [Net Sales])
+
+Discount % = DIVIDE([Discount Amount], [Gross Sales])
+
+Prior Year Sales =
+CALCULATE([Net Sales], SAMEPERIODLASTYEAR(DimDate[SALE_DATE]))
+
+Sales YoY % =
+VAR PriorSales = [Prior Year Sales]
+RETURN IF(NOT ISBLANK(PriorSales), DIVIDE([Net Sales] - PriorSales, PriorSales))
+
+// Detail-only measure: intentionally not mapped to the daily aggregation.
+// Distinct baskets are non-additive across departments and dates.
+Distinct Baskets = DISTINCTCOUNT(FactSales[BASKET_ID])

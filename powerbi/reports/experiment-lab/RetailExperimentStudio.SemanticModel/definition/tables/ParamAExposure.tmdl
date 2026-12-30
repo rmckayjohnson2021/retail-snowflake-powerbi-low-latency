@@ -1,0 +1,25 @@
+table ParamAExposure
+	lineageTag: a701db6e-d2ea-43a7-b9dc-44f992c90487
+
+	column VALUE
+		dataType: int64
+		formatString: 0"%"
+		lineageTag: 3f707c54-7eab-4395-996e-09170a95d791
+		summarizeBy: none
+		sourceColumn: VALUE
+
+	column LABEL
+		dataType: string
+		lineageTag: 44c85182-2eec-4a68-a3a6-3d97601c993a
+		summarizeBy: none
+		sourceColumn: LABEL
+		sortByColumn: VALUE
+
+	partition ParamAExposure = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Pc+5DcAwDEPRXQSkc+FDvmYxvP8ayY+ZdARfIXEtixYsXrbDsvrEemKiTuoTkCQZyZKMZElBiqQgReKISxxxSUXqd/99QNKQJmlIk3SkSzrSJQMZkoEMyUSmZCLzX3qmYvsG", BinaryEncoding.Base64), Compression.Deflate)), {"VALUE", "LABEL"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"VALUE", Int64.Type}, {"LABEL", type text}}, "en-US")
+				in
+				    Typed

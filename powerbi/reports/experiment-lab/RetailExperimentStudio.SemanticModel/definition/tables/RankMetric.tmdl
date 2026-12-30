@@ -1,0 +1,17 @@
+table RankMetric
+	lineageTag: aa943937-bcd8-4355-b0da-48f2cf0066f3
+
+	column METRIC
+		dataType: string
+		lineageTag: 91bdb0c0-2ce7-497d-a5fc-b232513424ba
+		summarizeBy: none
+		sourceColumn: METRIC
+
+	partition RankMetric = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45Wcs5IzEtPVShILVJQMfRWKE7MSS1WitUBSuTnlRRlJpWWZObnKSSDVYHFffLLU4tLFJKKUhOzdVPLUvOUYmMB", BinaryEncoding.Base64), Compression.Deflate)), {"METRIC"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"METRIC", type text}}, "en-US")
+				in
+				    Typed

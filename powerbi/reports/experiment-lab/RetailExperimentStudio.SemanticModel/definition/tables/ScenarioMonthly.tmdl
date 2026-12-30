@@ -1,0 +1,1742 @@
+table ScenarioMonthly
+	lineageTag: e17ac3fa-3a2d-4f2a-ad73-1de2c2f1e3a5
+
+	measure 'Assumed Weeks' = SELECTEDVALUE(ParamWeeks[VALUE])
+		formatString: 0
+		displayFolder: Assumptions
+		lineageTag: 47d86585-2a6d-4775-b8d9-c99c749a534c
+
+	measure 'Assumed Exposure %' = DIVIDE(SELECTEDVALUE(ParamExposure[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Assumptions
+		lineageTag: 7266b361-a7fa-4afc-bbe9-1aa33a8289b3
+
+	measure 'Assumed Price Change %' = DIVIDE(CONVERT(SELECTEDVALUE(ParamPrice[VALUE]), DOUBLE), 100)
+		formatString: 0.0%
+		displayFolder: Assumptions
+		lineageTag: a00b0acd-e202-419e-b4ff-610e502dac80
+
+	measure 'Assumed Volume Change %' = DIVIDE(SELECTEDVALUE(ParamLift[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Assumptions
+		lineageTag: 9215dd61-785b-4bc9-8130-3e0e78419892
+
+	measure 'Assumed Substitution %' = DIVIDE(SELECTEDVALUE(ParamSubstitution[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Assumptions
+		lineageTag: ed9779b1-2d58-4bcf-a95a-204d095cd06c
+
+	measure 'Assumed Unit Cost Change %' = DIVIDE(SELECTEDVALUE(ParamUnitCost[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Assumptions
+		lineageTag: 4b1b8220-a9a4-40ca-9fcf-e8fdb98c8055
+
+	measure 'Assumed Variable Cost %' = DIVIDE(CONVERT(SELECTEDVALUE(ParamVariableCost[VALUE]), DOUBLE), 100)
+		formatString: 0.0%
+		displayFolder: Assumptions
+		lineageTag: 8cef8f3d-be7d-44fb-94c6-e121b592dfdb
+
+	measure 'Assumed Fixed Cost' = SELECTEDVALUE(ParamFixedCost[VALUE])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Assumptions
+		lineageTag: 0434442e-3f2b-439f-b60d-ca1b4ba37010
+
+	measure 'Inputs Valid' = HASONEVALUE(ParamWeeks[VALUE]) && HASONEVALUE(ParamExposure[VALUE]) && HASONEVALUE(ParamPrice[VALUE]) && HASONEVALUE(ParamLift[VALUE]) && HASONEVALUE(ParamSubstitution[VALUE]) && HASONEVALUE(ParamUnitCost[VALUE]) && HASONEVALUE(ParamVariableCost[VALUE]) && HASONEVALUE(ParamFixedCost[VALUE])
+		formatString: 0
+		displayFolder: Assumptions
+		lineageTag: 2768cc86-a0af-4d54-8ba3-42de80d357ca
+
+	measure 'Reference Net Sales' = SUM(ScenarioMonthly[NET_SALES])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Baseline
+		lineageTag: f5c6211e-1f48-473c-a455-280cdce58bf9
+
+	measure 'Reference COGS' = SUM(ScenarioMonthly[COST_AMOUNT])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Baseline
+		lineageTag: 29b7b15e-2cd7-4cce-9375-40ad519e23c7
+
+	measure 'Reference Units' = SUM(ScenarioMonthly[QUANTITY])
+		formatString: #,0
+		displayFolder: Baseline
+		lineageTag: ec787c9b-132a-4de9-812d-a8da63fd8ede
+
+	measure 'Reference Days' = COUNTROWS(DimDate)
+		formatString: 0
+		displayFolder: Baseline
+		lineageTag: 8fa2f2c4-8541-4964-83d5-49f8c0b7999f
+
+	measure 'Active Stores' = COALESCE(COUNTROWS(FILTER(VALUES(DimStore[STORE_KEY]), CALCULATE(SUM(ScenarioMonthly[LINE_COUNT])) > 0)), 0)
+		formatString: 0
+		displayFolder: Baseline
+		lineageTag: b1fd081a-4163-4b8f-bfcc-12aacb9d4846
+
+	measure 'Model Ready' = [Inputs Valid] && [Reference Net Sales] > 0
+		formatString: 0
+		displayFolder: Assumptions
+		lineageTag: 5a9cbbc9-db59-4f94-a74a-0b712bb79e5c
+
+	measure 'Normalization Factor' = IF([Model Ready], DIVIDE([Assumed Weeks] * 7, [Reference Days]))
+		formatString: 0.000000
+		displayFolder: Baseline
+		lineageTag: 5bae61bc-5b8d-4e9f-94ca-ddfd57a57c77
+
+	measure 'Baseline Sales' = IF([Model Ready], [Reference Net Sales] * [Normalization Factor])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Baseline
+		lineageTag: 72cc8ea9-2be0-481b-824e-88b94e8b76a5
+
+	measure 'Baseline COGS' = IF([Model Ready], [Reference COGS] * [Normalization Factor])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Baseline
+		lineageTag: 96428390-381a-4c0c-8ddb-1946515c0d74
+
+	measure 'Baseline Units' = IF([Model Ready], [Reference Units] * [Normalization Factor])
+		formatString: #,0
+		displayFolder: Baseline
+		lineageTag: 4c868bf9-9500-4815-a048-905d4e5b8454
+
+	measure 'Baseline Contribution' = [Baseline Sales] - [Baseline COGS]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Baseline
+		lineageTag: 94d01513-cd33-4c4f-ad70-c9c674e9b209
+
+	measure 'Effective Volume Multiplier' = IF([Model Ready], 1 + [Assumed Volume Change %] - MAX([Assumed Volume Change %], 0) * [Assumed Substitution %])
+		formatString: 0.0000
+		displayFolder: Scenario outcomes
+		lineageTag: 2ada78b8-0c43-469b-a7ff-2752b4854520
+
+	measure 'Projected Sales' = IF([Model Ready], [Baseline Sales] * (1 - [Assumed Exposure %] + [Assumed Exposure %] * [Effective Volume Multiplier] * (1 + [Assumed Price Change %])))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: 53298701-e9b6-47fc-9c9c-062a84e91fa0
+
+	measure 'Projected COGS' = IF([Model Ready], [Baseline COGS] * (1 - [Assumed Exposure %] + [Assumed Exposure %] * [Effective Volume Multiplier] * (1 + [Assumed Unit Cost Change %])))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: 72735d63-9df9-4e4a-9ff6-ac1cec5241e2
+
+	measure 'Variable Test Cost' = IF([Model Ready], [Baseline Sales] * [Assumed Exposure %] * [Effective Volume Multiplier] * (1 + [Assumed Price Change %]) * [Assumed Variable Cost %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: 991e442b-9408-4dd8-b92a-6eff73ef4008
+
+	measure 'Fixed Test Cost' = IF([Model Ready], [Active Stores] * [Assumed Fixed Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: 35934486-d7e7-4fd5-8a0a-859df675dd81
+
+	measure 'Total Test Cost' = [Variable Test Cost] + [Fixed Test Cost]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: 9a0fb3fc-349c-4031-8beb-c84eeee1a985
+
+	measure 'Projected Gross Profit' = [Projected Sales] - [Projected COGS]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: c59e47e9-e060-4a1c-bb89-082bddbbdc76
+
+	measure 'Projected Contribution' = IF([Model Ready], [Projected Gross Profit] - [Total Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: d7e85bc6-0747-4666-adb2-ac2702884ee5
+
+	measure 'Incremental Contribution' = IF([Model Ready], [Projected Contribution] - [Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: 68d9b04d-dd59-4eb7-88d8-9cc16653b222
+
+	measure 'Sales Change' = IF([Model Ready], [Projected Sales] - [Baseline Sales])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: 525ce167-ce11-4602-b44b-e3da36ffb9cb
+
+	measure 'Projected Units' = IF([Model Ready], [Baseline Units] * (1 - [Assumed Exposure %] + [Assumed Exposure %] * [Effective Volume Multiplier]))
+		formatString: #,0
+		displayFolder: Scenario outcomes
+		lineageTag: 9d99d110-2eaa-4632-b040-42738dec7a6e
+
+	measure 'Volume Effect' = IF([Model Ready], [Baseline Contribution] * [Assumed Exposure %] * ([Effective Volume Multiplier] - 1))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Contribution bridge
+		lineageTag: 9cb55bac-c5e1-40bd-aaee-250c19a8aef8
+
+	measure 'Price Effect' = IF([Model Ready], [Baseline Sales] * [Assumed Exposure %] * [Effective Volume Multiplier] * [Assumed Price Change %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Contribution bridge
+		lineageTag: 833491c9-6054-4cc9-a1e2-697873122aad
+
+	measure 'Unit Cost Effect' = IF([Model Ready], -[Baseline COGS] * [Assumed Exposure %] * [Effective Volume Multiplier] * [Assumed Unit Cost Change %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Contribution bridge
+		lineageTag: 943b6417-9a9b-402f-a38b-0d0e2aa2c496
+
+	measure 'Variable Cost Effect' = IF([Model Ready], -[Variable Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Contribution bridge
+		lineageTag: 7d17464f-629f-48c5-a26e-9d43e1d3da17
+
+	measure 'Fixed Cost Effect' = IF([Model Ready], -[Fixed Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Contribution bridge
+		lineageTag: 24afc9a2-8768-43cf-820c-4685730d7730
+
+	measure 'Break Even Volume Change %' =
+			VAR A = [Assumed Exposure %] * ([Baseline Sales] * (1 + [Assumed Price Change %]) * (1 - [Assumed Variable Cost %]) - [Baseline COGS] * (1 + [Assumed Unit Cost Change %]))
+			VAR EffectiveChange = DIVIDE([Baseline Contribution] * [Assumed Exposure %] + [Fixed Test Cost], A) - 1
+			RETURN IF([Model Ready] && [Assumed Exposure %] > 0 && A > 0,
+			    IF(EffectiveChange <= 0, EffectiveChange, IF([Assumed Substitution %] < 1, DIVIDE(EffectiveChange, 1 - [Assumed Substitution %]))))
+		formatString: 0.0%
+		displayFolder: Scenario outcomes
+		lineageTag: 6708c2e5-16b9-46cf-8bf3-1713f55dda2e
+
+	measure 'Lift Gap (pp)' = IF([Model Ready] && NOT ISBLANK([Break Even Volume Change %]), 100 * ([Assumed Volume Change %] - [Break Even Volume Change %]))
+		formatString: 0.0 "pp";-0.0 "pp";0.0 "pp"
+		displayFolder: Scenario outcomes
+		lineageTag: 7b7c8b10-d9ab-49f4-952a-475d4730eac8
+
+	measure 'Change Per 1K Sales' = IF([Model Ready], DIVIDE([Incremental Contribution], [Baseline Sales]) * 1000)
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Scenario outcomes
+		lineageTag: 2604553c-df64-4fa4-bd42-2a7f29d0b9f5
+
+	measure 'Response Contribution Change' =
+			VAR LiftValue = DIVIDE(SELECTEDVALUE(AxisLift[VALUE]), 100)
+			VAR PriceValue = [Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [Assumed Substitution %]
+			VAR Exposure = [Assumed Exposure %]
+			VAR SalesBase = [Baseline Sales]
+			VAR CostBase = [Baseline COGS]
+			RETURN IF([Model Ready] && HASONEVALUE(AxisLift[VALUE]), SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[Assumed Variable Cost %] - [Fixed Test Cost] - [Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Sensitivity
+		lineageTag: e0630a9a-25c3-4fa6-a534-ed7102ce7da5
+
+	measure 'Surface Contribution Change' =
+			VAR LiftValue = DIVIDE(SELECTEDVALUE(AxisLift[VALUE]), 100)
+			VAR PriceValue = DIVIDE(SELECTEDVALUE(AxisPrice[VALUE]), 10000)
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [Assumed Substitution %]
+			VAR Exposure = [Assumed Exposure %]
+			VAR SalesBase = [Baseline Sales]
+			VAR CostBase = [Baseline COGS]
+			RETURN IF([Model Ready] && HASONEVALUE(AxisLift[VALUE]) && HASONEVALUE(AxisPrice[VALUE]), SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[Assumed Variable Cost %] - [Fixed Test Cost] - [Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Sensitivity
+		lineageTag: ec0c00f4-63d3-4b88-9491-3008383131f9
+
+	measure 'Low Case Contribution Change' =
+			VAR LiftValue = [Assumed Volume Change %] - 0.05
+			VAR PriceValue = [Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [Assumed Substitution %]
+			VAR Exposure = [Assumed Exposure %]
+			VAR SalesBase = [Baseline Sales]
+			VAR CostBase = [Baseline COGS]
+			RETURN IF([Model Ready], SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[Assumed Variable Cost %] - [Fixed Test Cost] - [Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Sensitivity
+		lineageTag: 249c5d85-c590-4856-ad02-0790847ebd90
+
+	measure 'High Case Contribution Change' =
+			VAR LiftValue = [Assumed Volume Change %] + 0.05
+			VAR PriceValue = [Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [Assumed Substitution %]
+			VAR Exposure = [Assumed Exposure %]
+			VAR SalesBase = [Baseline Sales]
+			VAR CostBase = [Baseline COGS]
+			RETURN IF([Model Ready], SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[Assumed Variable Cost %] - [Fixed Test Cost] - [Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Sensitivity
+		lineageTag: d0ded91b-ac51-429a-9064-9cbee358dc00
+
+	measure 'Surface Color' = IF(NOT ISBLANK([Surface Contribution Change]), IF([Surface Contribution Change] >= 0, "#CFF0E6", "#F3DDD0"))
+		displayFolder: Sensitivity
+		lineageTag: 47652b29-a621-46ec-a8ce-cae67f1fcc6a
+
+	measure 'Bridge Amount' = SWITCH(SELECTEDVALUE(Drivers[DRIVER]), "Volume", [Volume Effect], "Price", [Price Effect], "Unit cost", [Unit Cost Effect], "Variable test cost", [Variable Cost Effect], "Fixed test cost", [Fixed Cost Effect])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Contribution bridge
+		lineageTag: 00dd858d-fb24-444c-ae0b-d4bee5ca9f2d
+
+	measure 'Decision Status' = IF(NOT [Model Ready], "Select one value per assumption and a period with data", IF([Incremental Contribution] >= 0, "Clears modeled contribution hurdle", "Below modeled contribution hurdle"))
+		displayFolder: Decision brief
+		lineageTag: 3fda86b6-9044-4e53-96e5-5b577b10a21e
+
+	measure 'A Assumed Weeks' = SELECTEDVALUE(ParamAWeeks[VALUE])
+		formatString: 0
+		displayFolder: Alternative A
+		lineageTag: ab58e9f3-22d8-43db-b805-16b0a0d8e8a4
+
+	measure 'A Assumed Exposure %' = DIVIDE(SELECTEDVALUE(ParamAExposure[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Alternative A
+		lineageTag: f9971749-c419-459d-9a1e-ec5b31604b4b
+
+	measure 'A Assumed Price Change %' = DIVIDE(CONVERT(SELECTEDVALUE(ParamAPrice[VALUE]), DOUBLE), 100)
+		formatString: 0.0%
+		displayFolder: Alternative A
+		lineageTag: c61738c3-591e-420d-aac5-021d1aa2e3c9
+
+	measure 'A Assumed Volume Change %' = DIVIDE(SELECTEDVALUE(ParamALift[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Alternative A
+		lineageTag: b35b07fb-e4a2-4c0a-88ba-8fadbe0bf3d8
+
+	measure 'A Assumed Substitution %' = DIVIDE(SELECTEDVALUE(ParamASubstitution[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Alternative A
+		lineageTag: dab409ea-dfb5-4d1a-a068-5a2308b50e79
+
+	measure 'A Assumed Unit Cost Change %' = DIVIDE(SELECTEDVALUE(ParamAUnitCost[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Alternative A
+		lineageTag: 298d5be2-f0dd-4501-a79c-1cdae56dcad3
+
+	measure 'A Assumed Variable Cost %' = DIVIDE(CONVERT(SELECTEDVALUE(ParamAVariableCost[VALUE]), DOUBLE), 100)
+		formatString: 0.0%
+		displayFolder: Alternative A
+		lineageTag: dd4873d0-a6f0-4f05-bea8-e04aec119fb1
+
+	measure 'A Assumed Fixed Cost' = SELECTEDVALUE(ParamAFixedCost[VALUE])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 6a9c5ac2-d6c4-4bef-bf68-feb3e8a33595
+
+	measure 'A Inputs Valid' = HASONEVALUE(ParamAWeeks[VALUE]) && HASONEVALUE(ParamAExposure[VALUE]) && HASONEVALUE(ParamAPrice[VALUE]) && HASONEVALUE(ParamALift[VALUE]) && HASONEVALUE(ParamASubstitution[VALUE]) && HASONEVALUE(ParamAUnitCost[VALUE]) && HASONEVALUE(ParamAVariableCost[VALUE]) && HASONEVALUE(ParamAFixedCost[VALUE])
+		formatString: 0
+		displayFolder: Alternative A
+		lineageTag: ebc1e11a-8309-4c1c-bb02-ded38a299685
+
+	measure 'A Reference Net Sales' = SUM(ScenarioMonthly[NET_SALES])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: afa12238-de3e-4e2c-b05f-549e222a1ff8
+
+	measure 'A Reference COGS' = SUM(ScenarioMonthly[COST_AMOUNT])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 86758be5-b1d6-4a8c-a497-c99253f49f0c
+
+	measure 'A Reference Units' = SUM(ScenarioMonthly[QUANTITY])
+		formatString: #,0
+		displayFolder: Alternative A
+		lineageTag: 3929c7eb-3664-48f4-b023-a038b1b41514
+
+	measure 'A Reference Days' = COUNTROWS(DimDate)
+		formatString: 0
+		displayFolder: Alternative A
+		lineageTag: 3f7038cd-10f0-4170-a6ff-d4b82713e149
+
+	measure 'A Active Stores' = COALESCE(COUNTROWS(FILTER(VALUES(DimStore[STORE_KEY]), CALCULATE(SUM(ScenarioMonthly[LINE_COUNT])) > 0)), 0)
+		formatString: 0
+		displayFolder: Alternative A
+		lineageTag: e122a288-d59e-4056-8911-be256171f4c6
+
+	measure 'A Model Ready' = [A Inputs Valid] && [A Reference Net Sales] > 0
+		formatString: 0
+		displayFolder: Alternative A
+		lineageTag: e7f8bbdb-d940-444a-9ed4-ee2d302fd8fb
+
+	measure 'A Normalization Factor' = IF([A Model Ready], DIVIDE([A Assumed Weeks] * 7, [A Reference Days]))
+		formatString: 0.000000
+		displayFolder: Alternative A
+		lineageTag: 5416bf5f-4f74-4bf3-85dc-f92940b6529d
+
+	measure 'A Baseline Sales' = IF([A Model Ready], [A Reference Net Sales] * [A Normalization Factor])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 2c387c4c-7837-4022-9419-5b7b60852401
+
+	measure 'A Baseline COGS' = IF([A Model Ready], [A Reference COGS] * [A Normalization Factor])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 339a0074-94c8-46da-89ef-7f00a1ab9f88
+
+	measure 'A Baseline Units' = IF([A Model Ready], [A Reference Units] * [A Normalization Factor])
+		formatString: #,0
+		displayFolder: Alternative A
+		lineageTag: 2b96bff1-9b8e-4cb8-a1b0-f6e40515819e
+
+	measure 'A Baseline Contribution' = [A Baseline Sales] - [A Baseline COGS]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: a8a61cf0-1503-4b38-a185-efb6289dadce
+
+	measure 'A Effective Volume Multiplier' = IF([A Model Ready], 1 + [A Assumed Volume Change %] - MAX([A Assumed Volume Change %], 0) * [A Assumed Substitution %])
+		formatString: 0.0000
+		displayFolder: Alternative A
+		lineageTag: 3ee0b161-7735-4f20-8b90-3733d57bdc4b
+
+	measure 'A Projected Sales' = IF([A Model Ready], [A Baseline Sales] * (1 - [A Assumed Exposure %] + [A Assumed Exposure %] * [A Effective Volume Multiplier] * (1 + [A Assumed Price Change %])))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 76b54245-8f06-47cd-a9cd-d97c2cdd228d
+
+	measure 'A Projected COGS' = IF([A Model Ready], [A Baseline COGS] * (1 - [A Assumed Exposure %] + [A Assumed Exposure %] * [A Effective Volume Multiplier] * (1 + [A Assumed Unit Cost Change %])))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 207f7911-3dbd-4c07-8a21-19e72f54de29
+
+	measure 'A Variable Test Cost' = IF([A Model Ready], [A Baseline Sales] * [A Assumed Exposure %] * [A Effective Volume Multiplier] * (1 + [A Assumed Price Change %]) * [A Assumed Variable Cost %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 8313e027-77ad-49e0-8950-1e32e429fc81
+
+	measure 'A Fixed Test Cost' = IF([A Model Ready], [A Active Stores] * [A Assumed Fixed Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 9a92b097-edd6-47e4-9f9c-1b237e9970df
+
+	measure 'A Total Test Cost' = [A Variable Test Cost] + [A Fixed Test Cost]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: cdd0b169-21e0-4f9b-8c17-f3e3fc2c290a
+
+	measure 'A Projected Gross Profit' = [A Projected Sales] - [A Projected COGS]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 89670b03-47b5-4521-902b-188d93510378
+
+	measure 'A Projected Contribution' = IF([A Model Ready], [A Projected Gross Profit] - [A Total Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: bb55ee6a-c5ac-4676-9ca3-6145600e02f9
+
+	measure 'A Incremental Contribution' = IF([A Model Ready], [A Projected Contribution] - [A Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 6b82c6df-d73e-4175-8b73-b6dded421356
+
+	measure 'A Sales Change' = IF([A Model Ready], [A Projected Sales] - [A Baseline Sales])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 818dd040-cafc-453a-83a4-a448a99335e5
+
+	measure 'A Projected Units' = IF([A Model Ready], [A Baseline Units] * (1 - [A Assumed Exposure %] + [A Assumed Exposure %] * [A Effective Volume Multiplier]))
+		formatString: #,0
+		displayFolder: Alternative A
+		lineageTag: 034305ef-ca1b-4af3-ad52-24097278b046
+
+	measure 'A Volume Effect' = IF([A Model Ready], [A Baseline Contribution] * [A Assumed Exposure %] * ([A Effective Volume Multiplier] - 1))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 36dde491-8442-4d6d-a38b-72ea03d54693
+
+	measure 'A Price Effect' = IF([A Model Ready], [A Baseline Sales] * [A Assumed Exposure %] * [A Effective Volume Multiplier] * [A Assumed Price Change %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: dd6ae964-b98b-4d5a-8701-fa9c853cc050
+
+	measure 'A Unit Cost Effect' = IF([A Model Ready], -[A Baseline COGS] * [A Assumed Exposure %] * [A Effective Volume Multiplier] * [A Assumed Unit Cost Change %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 3491346d-ba2e-441c-ace4-ebef68a0eb33
+
+	measure 'A Variable Cost Effect' = IF([A Model Ready], -[A Variable Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 675643d4-8452-408b-8258-92801ac7c8bd
+
+	measure 'A Fixed Cost Effect' = IF([A Model Ready], -[A Fixed Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 2ed3e09e-c460-4e06-b432-09e1c746b732
+
+	measure 'A Break Even Volume Change %' =
+			VAR A = [A Assumed Exposure %] * ([A Baseline Sales] * (1 + [A Assumed Price Change %]) * (1 - [A Assumed Variable Cost %]) - [A Baseline COGS] * (1 + [A Assumed Unit Cost Change %]))
+			VAR EffectiveChange = DIVIDE([A Baseline Contribution] * [A Assumed Exposure %] + [A Fixed Test Cost], A) - 1
+			RETURN IF([A Model Ready] && [A Assumed Exposure %] > 0 && A > 0,
+			    IF(EffectiveChange <= 0, EffectiveChange, IF([A Assumed Substitution %] < 1, DIVIDE(EffectiveChange, 1 - [A Assumed Substitution %]))))
+		formatString: 0.0%
+		displayFolder: Alternative A
+		lineageTag: a243667e-c7b0-4ca5-88a0-adbcda2fc55c
+
+	measure 'A Lift Gap (pp)' = IF([A Model Ready] && NOT ISBLANK([A Break Even Volume Change %]), 100 * ([A Assumed Volume Change %] - [A Break Even Volume Change %]))
+		formatString: 0.0 "pp";-0.0 "pp";0.0 "pp"
+		displayFolder: Alternative A
+		lineageTag: 443dfa13-7af0-4d10-a6e9-9e449ad5130c
+
+	measure 'A Change Per 1K Sales' = IF([A Model Ready], DIVIDE([A Incremental Contribution], [A Baseline Sales]) * 1000)
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: bf077268-451a-4749-ae0d-401094107226
+
+	measure 'A Response Contribution Change' =
+			VAR LiftValue = DIVIDE(SELECTEDVALUE(AxisLift[VALUE]), 100)
+			VAR PriceValue = [A Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [A Assumed Substitution %]
+			VAR Exposure = [A Assumed Exposure %]
+			VAR SalesBase = [A Baseline Sales]
+			VAR CostBase = [A Baseline COGS]
+			RETURN IF([A Model Ready] && HASONEVALUE(AxisLift[VALUE]), SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[A Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[A Assumed Variable Cost %] - [A Fixed Test Cost] - [A Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: d3c8d0fa-b6c8-468c-90da-f3d2a6e36623
+
+	measure 'A Surface Contribution Change' =
+			VAR LiftValue = DIVIDE(SELECTEDVALUE(AxisLift[VALUE]), 100)
+			VAR PriceValue = DIVIDE(SELECTEDVALUE(AxisPrice[VALUE]), 10000)
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [A Assumed Substitution %]
+			VAR Exposure = [A Assumed Exposure %]
+			VAR SalesBase = [A Baseline Sales]
+			VAR CostBase = [A Baseline COGS]
+			RETURN IF([A Model Ready] && HASONEVALUE(AxisLift[VALUE]) && HASONEVALUE(AxisPrice[VALUE]), SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[A Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[A Assumed Variable Cost %] - [A Fixed Test Cost] - [A Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: d9f14889-eef2-4469-b933-aa3e723207b3
+
+	measure 'A Low Case Contribution Change' =
+			VAR LiftValue = [A Assumed Volume Change %] - 0.05
+			VAR PriceValue = [A Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [A Assumed Substitution %]
+			VAR Exposure = [A Assumed Exposure %]
+			VAR SalesBase = [A Baseline Sales]
+			VAR CostBase = [A Baseline COGS]
+			RETURN IF([A Model Ready], SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[A Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[A Assumed Variable Cost %] - [A Fixed Test Cost] - [A Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: d669fd45-2388-40cc-a0a1-94822d2e98ac
+
+	measure 'A High Case Contribution Change' =
+			VAR LiftValue = [A Assumed Volume Change %] + 0.05
+			VAR PriceValue = [A Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [A Assumed Substitution %]
+			VAR Exposure = [A Assumed Exposure %]
+			VAR SalesBase = [A Baseline Sales]
+			VAR CostBase = [A Baseline COGS]
+			RETURN IF([A Model Ready], SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[A Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[A Assumed Variable Cost %] - [A Fixed Test Cost] - [A Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 02644fca-e563-4c24-a842-3590a4c3c685
+
+	measure 'A Surface Color' = IF(NOT ISBLANK([A Surface Contribution Change]), IF([A Surface Contribution Change] >= 0, "#CFF0E6", "#F3DDD0"))
+		displayFolder: Alternative A
+		lineageTag: 72c9b057-ed4a-4229-919c-19610918f01c
+
+	measure 'A Bridge Amount' = SWITCH(SELECTEDVALUE(Drivers[DRIVER]), "Volume", [A Volume Effect], "Price", [A Price Effect], "Unit cost", [A Unit Cost Effect], "Variable test cost", [A Variable Cost Effect], "Fixed test cost", [A Fixed Cost Effect])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative A
+		lineageTag: 57a43455-1945-4920-9a10-81c6cfeeaff8
+
+	measure 'A Decision Status' = IF(NOT [A Model Ready], "Select one value per assumption and a period with data", IF([A Incremental Contribution] >= 0, "Clears modeled contribution hurdle", "Below modeled contribution hurdle"))
+		displayFolder: Alternative A
+		lineageTag: ed0d637d-c0d2-44bb-adea-e12c4d33978b
+
+	measure 'B Assumed Weeks' = SELECTEDVALUE(ParamBWeeks[VALUE])
+		formatString: 0
+		displayFolder: Alternative B
+		lineageTag: 2c97506b-763b-458b-a783-453277c13bb9
+
+	measure 'B Assumed Exposure %' = DIVIDE(SELECTEDVALUE(ParamBExposure[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Alternative B
+		lineageTag: dff0620e-9ebc-400c-b65f-ab82c367dd74
+
+	measure 'B Assumed Price Change %' = DIVIDE(CONVERT(SELECTEDVALUE(ParamBPrice[VALUE]), DOUBLE), 100)
+		formatString: 0.0%
+		displayFolder: Alternative B
+		lineageTag: 03c170dd-55aa-4b9a-b5dd-c46e9d674d3a
+
+	measure 'B Assumed Volume Change %' = DIVIDE(SELECTEDVALUE(ParamBLift[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Alternative B
+		lineageTag: 57a631b4-7c52-48b8-9ad9-2730d9a59eea
+
+	measure 'B Assumed Substitution %' = DIVIDE(SELECTEDVALUE(ParamBSubstitution[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Alternative B
+		lineageTag: 0750d2d7-7283-4fcf-9734-2bfdc9685c18
+
+	measure 'B Assumed Unit Cost Change %' = DIVIDE(SELECTEDVALUE(ParamBUnitCost[VALUE]), 100)
+		formatString: 0.0%
+		displayFolder: Alternative B
+		lineageTag: 44e7957f-5fde-4411-b7d2-3d63ea552e0b
+
+	measure 'B Assumed Variable Cost %' = DIVIDE(CONVERT(SELECTEDVALUE(ParamBVariableCost[VALUE]), DOUBLE), 100)
+		formatString: 0.0%
+		displayFolder: Alternative B
+		lineageTag: e949ace9-e5ef-4d62-8771-3a0d20052684
+
+	measure 'B Assumed Fixed Cost' = SELECTEDVALUE(ParamBFixedCost[VALUE])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: dad47f9b-8861-40b9-b968-cf5ca0645d6e
+
+	measure 'B Inputs Valid' = HASONEVALUE(ParamBWeeks[VALUE]) && HASONEVALUE(ParamBExposure[VALUE]) && HASONEVALUE(ParamBPrice[VALUE]) && HASONEVALUE(ParamBLift[VALUE]) && HASONEVALUE(ParamBSubstitution[VALUE]) && HASONEVALUE(ParamBUnitCost[VALUE]) && HASONEVALUE(ParamBVariableCost[VALUE]) && HASONEVALUE(ParamBFixedCost[VALUE])
+		formatString: 0
+		displayFolder: Alternative B
+		lineageTag: a5583ba9-c9cf-48d0-a564-c829385f36d2
+
+	measure 'B Reference Net Sales' = SUM(ScenarioMonthly[NET_SALES])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: f6c09671-1194-4740-8dc4-f3cbc23d1889
+
+	measure 'B Reference COGS' = SUM(ScenarioMonthly[COST_AMOUNT])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 564218c6-6970-4a1a-be58-71a24a772809
+
+	measure 'B Reference Units' = SUM(ScenarioMonthly[QUANTITY])
+		formatString: #,0
+		displayFolder: Alternative B
+		lineageTag: 0e0311ae-98d8-4d18-a265-6eba3cad24d8
+
+	measure 'B Reference Days' = COUNTROWS(DimDate)
+		formatString: 0
+		displayFolder: Alternative B
+		lineageTag: 0a9c558c-973e-499e-a765-955d84197a26
+
+	measure 'B Active Stores' = COALESCE(COUNTROWS(FILTER(VALUES(DimStore[STORE_KEY]), CALCULATE(SUM(ScenarioMonthly[LINE_COUNT])) > 0)), 0)
+		formatString: 0
+		displayFolder: Alternative B
+		lineageTag: 874da1b7-97f6-47ac-97bb-4dd5fcb3a089
+
+	measure 'B Model Ready' = [B Inputs Valid] && [B Reference Net Sales] > 0
+		formatString: 0
+		displayFolder: Alternative B
+		lineageTag: 032aed99-b185-4b7b-9217-57afb4b4b1e0
+
+	measure 'B Normalization Factor' = IF([B Model Ready], DIVIDE([B Assumed Weeks] * 7, [B Reference Days]))
+		formatString: 0.000000
+		displayFolder: Alternative B
+		lineageTag: 5015b1db-638c-4cf6-8d7a-be86f109575f
+
+	measure 'B Baseline Sales' = IF([B Model Ready], [B Reference Net Sales] * [B Normalization Factor])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 9987c99b-38ec-4bf4-98c8-89d7ceb4cda1
+
+	measure 'B Baseline COGS' = IF([B Model Ready], [B Reference COGS] * [B Normalization Factor])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: e3bbd04b-f003-486b-89bc-b35ee2f4843f
+
+	measure 'B Baseline Units' = IF([B Model Ready], [B Reference Units] * [B Normalization Factor])
+		formatString: #,0
+		displayFolder: Alternative B
+		lineageTag: ac37ffd2-17ba-4e33-a25c-b70fe07773b8
+
+	measure 'B Baseline Contribution' = [B Baseline Sales] - [B Baseline COGS]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 793f72e8-ba32-4177-b6f6-6624613be547
+
+	measure 'B Effective Volume Multiplier' = IF([B Model Ready], 1 + [B Assumed Volume Change %] - MAX([B Assumed Volume Change %], 0) * [B Assumed Substitution %])
+		formatString: 0.0000
+		displayFolder: Alternative B
+		lineageTag: c4ef0492-6660-4a8d-98e1-dda9ccf80e9f
+
+	measure 'B Projected Sales' = IF([B Model Ready], [B Baseline Sales] * (1 - [B Assumed Exposure %] + [B Assumed Exposure %] * [B Effective Volume Multiplier] * (1 + [B Assumed Price Change %])))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 31288553-9b2e-45e9-af17-12044f3c4dde
+
+	measure 'B Projected COGS' = IF([B Model Ready], [B Baseline COGS] * (1 - [B Assumed Exposure %] + [B Assumed Exposure %] * [B Effective Volume Multiplier] * (1 + [B Assumed Unit Cost Change %])))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: faeb2fa3-6455-4cdc-a034-c7c6d473b2b5
+
+	measure 'B Variable Test Cost' = IF([B Model Ready], [B Baseline Sales] * [B Assumed Exposure %] * [B Effective Volume Multiplier] * (1 + [B Assumed Price Change %]) * [B Assumed Variable Cost %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 9b2dd8f6-1c1a-4de0-9c7b-f1e3c26ad177
+
+	measure 'B Fixed Test Cost' = IF([B Model Ready], [B Active Stores] * [B Assumed Fixed Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: f3385844-aacc-40b4-b12c-47f9bee7579a
+
+	measure 'B Total Test Cost' = [B Variable Test Cost] + [B Fixed Test Cost]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 07bc3055-0e5d-4113-a468-0a401d7d1fea
+
+	measure 'B Projected Gross Profit' = [B Projected Sales] - [B Projected COGS]
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: f1f12dea-5061-4441-84da-40fb2d10b4d6
+
+	measure 'B Projected Contribution' = IF([B Model Ready], [B Projected Gross Profit] - [B Total Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: ac519623-8a89-46d1-9154-e32c9fa7df06
+
+	measure 'B Incremental Contribution' = IF([B Model Ready], [B Projected Contribution] - [B Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 39db38d8-437a-434b-bc4c-1c079bd350db
+
+	measure 'B Sales Change' = IF([B Model Ready], [B Projected Sales] - [B Baseline Sales])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 06fc7cd8-4af7-4e98-8c8e-bba17c4fab5b
+
+	measure 'B Projected Units' = IF([B Model Ready], [B Baseline Units] * (1 - [B Assumed Exposure %] + [B Assumed Exposure %] * [B Effective Volume Multiplier]))
+		formatString: #,0
+		displayFolder: Alternative B
+		lineageTag: 0afec5f5-2e60-4539-88ec-2f31a8a6ddb1
+
+	measure 'B Volume Effect' = IF([B Model Ready], [B Baseline Contribution] * [B Assumed Exposure %] * ([B Effective Volume Multiplier] - 1))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: d78afb81-bb99-48cc-976a-2d2a278ac272
+
+	measure 'B Price Effect' = IF([B Model Ready], [B Baseline Sales] * [B Assumed Exposure %] * [B Effective Volume Multiplier] * [B Assumed Price Change %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 7202c772-5512-4855-bb95-474f8ece17c3
+
+	measure 'B Unit Cost Effect' = IF([B Model Ready], -[B Baseline COGS] * [B Assumed Exposure %] * [B Effective Volume Multiplier] * [B Assumed Unit Cost Change %])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: c06fbe38-258f-4abc-8982-be7a15c869c6
+
+	measure 'B Variable Cost Effect' = IF([B Model Ready], -[B Variable Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 76e7833d-cdca-413e-9db3-40b2d31145f4
+
+	measure 'B Fixed Cost Effect' = IF([B Model Ready], -[B Fixed Test Cost])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: c7110bf1-5c80-4d05-8249-22e8da448531
+
+	measure 'B Break Even Volume Change %' =
+			VAR A = [B Assumed Exposure %] * ([B Baseline Sales] * (1 + [B Assumed Price Change %]) * (1 - [B Assumed Variable Cost %]) - [B Baseline COGS] * (1 + [B Assumed Unit Cost Change %]))
+			VAR EffectiveChange = DIVIDE([B Baseline Contribution] * [B Assumed Exposure %] + [B Fixed Test Cost], A) - 1
+			RETURN IF([B Model Ready] && [B Assumed Exposure %] > 0 && A > 0,
+			    IF(EffectiveChange <= 0, EffectiveChange, IF([B Assumed Substitution %] < 1, DIVIDE(EffectiveChange, 1 - [B Assumed Substitution %]))))
+		formatString: 0.0%
+		displayFolder: Alternative B
+		lineageTag: bd8b2ecb-1a22-4815-b4c9-e6a19db95e78
+
+	measure 'B Lift Gap (pp)' = IF([B Model Ready] && NOT ISBLANK([B Break Even Volume Change %]), 100 * ([B Assumed Volume Change %] - [B Break Even Volume Change %]))
+		formatString: 0.0 "pp";-0.0 "pp";0.0 "pp"
+		displayFolder: Alternative B
+		lineageTag: 13b80ffc-6831-417d-ab3c-f40fbf6a65fc
+
+	measure 'B Change Per 1K Sales' = IF([B Model Ready], DIVIDE([B Incremental Contribution], [B Baseline Sales]) * 1000)
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: c23f1af2-cc6d-4196-807e-fb9c44fa3c87
+
+	measure 'B Response Contribution Change' =
+			VAR LiftValue = DIVIDE(SELECTEDVALUE(AxisLift[VALUE]), 100)
+			VAR PriceValue = [B Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [B Assumed Substitution %]
+			VAR Exposure = [B Assumed Exposure %]
+			VAR SalesBase = [B Baseline Sales]
+			VAR CostBase = [B Baseline COGS]
+			RETURN IF([B Model Ready] && HASONEVALUE(AxisLift[VALUE]), SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[B Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[B Assumed Variable Cost %] - [B Fixed Test Cost] - [B Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 18b9ff0e-79c4-4e47-a10f-90921b9aa511
+
+	measure 'B Surface Contribution Change' =
+			VAR LiftValue = DIVIDE(SELECTEDVALUE(AxisLift[VALUE]), 100)
+			VAR PriceValue = DIVIDE(SELECTEDVALUE(AxisPrice[VALUE]), 10000)
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [B Assumed Substitution %]
+			VAR Exposure = [B Assumed Exposure %]
+			VAR SalesBase = [B Baseline Sales]
+			VAR CostBase = [B Baseline COGS]
+			RETURN IF([B Model Ready] && HASONEVALUE(AxisLift[VALUE]) && HASONEVALUE(AxisPrice[VALUE]), SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[B Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[B Assumed Variable Cost %] - [B Fixed Test Cost] - [B Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 2354df18-9f0e-4551-8479-e7b962f0a788
+
+	measure 'B Low Case Contribution Change' =
+			VAR LiftValue = [B Assumed Volume Change %] - 0.05
+			VAR PriceValue = [B Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [B Assumed Substitution %]
+			VAR Exposure = [B Assumed Exposure %]
+			VAR SalesBase = [B Baseline Sales]
+			VAR CostBase = [B Baseline COGS]
+			RETURN IF([B Model Ready], SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[B Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[B Assumed Variable Cost %] - [B Fixed Test Cost] - [B Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 8032d669-f156-494b-b29f-98cd44fddffa
+
+	measure 'B High Case Contribution Change' =
+			VAR LiftValue = [B Assumed Volume Change %] + 0.05
+			VAR PriceValue = [B Assumed Price Change %]
+			VAR VolumeFactor = 1 + LiftValue - MAX(LiftValue, 0) * [B Assumed Substitution %]
+			VAR Exposure = [B Assumed Exposure %]
+			VAR SalesBase = [B Baseline Sales]
+			VAR CostBase = [B Baseline COGS]
+			RETURN IF([B Model Ready], SalesBase * (1-Exposure+Exposure*VolumeFactor*(1+PriceValue)) - CostBase * (1-Exposure+Exposure*VolumeFactor*(1+[B Assumed Unit Cost Change %])) - SalesBase*Exposure*VolumeFactor*(1+PriceValue)*[B Assumed Variable Cost %] - [B Fixed Test Cost] - [B Baseline Contribution])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 577530e6-7ca8-4939-a6d3-87e7c50cfc24
+
+	measure 'B Surface Color' = IF(NOT ISBLANK([B Surface Contribution Change]), IF([B Surface Contribution Change] >= 0, "#CFF0E6", "#F3DDD0"))
+		displayFolder: Alternative B
+		lineageTag: ffa873a2-52ca-4c59-80d1-ea3401e37a77
+
+	measure 'B Bridge Amount' = SWITCH(SELECTEDVALUE(Drivers[DRIVER]), "Volume", [B Volume Effect], "Price", [B Price Effect], "Unit cost", [B Unit Cost Effect], "Variable test cost", [B Variable Cost Effect], "Fixed test cost", [B Fixed Cost Effect])
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Alternative B
+		lineageTag: 05f9bbec-5ebd-4272-824c-71859931b6fb
+
+	measure 'B Decision Status' = IF(NOT [B Model Ready], "Select one value per assumption and a period with data", IF([B Incremental Contribution] >= 0, "Clears modeled contribution hurdle", "Below modeled contribution hurdle"))
+		displayFolder: Alternative B
+		lineageTag: 5f96b5bc-658e-4fc1-b72a-31984a558b3f
+
+	measure 'Outcome Color' = IF([Incremental Contribution]>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 77f6be8f-451b-42d8-82d0-78f09841c01f
+
+	measure 'Hero Status' = IF(NOT [Model Ready],"SELECT ONE VALUE PER ASSUMPTION",IF([Incremental Contribution]>=0,"CLEARS MODELED CONTRIBUTION HURDLE","BELOW MODELED CONTRIBUTION HURDLE"))
+		displayFolder: Studio presentation
+		lineageTag: 40b62d00-17a1-4739-8e41-9ea1d70573da
+
+	measure 'Hero Delta' = VAR V=[Incremental Contribution] RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 87a6144c-4172-49fa-828e-9d6efc97ca07
+
+	measure 'Hero Copy' = IF(NOT [Model Ready],"Choose one value for each assumption and a period with sales.",IF([Incremental Contribution]>=0,"The modeled gain covers incremental test costs. Validate the response with a measured pilot.","Sales growth alone does not protect contribution. Adjust the economics or validate a stronger response."))
+		displayFolder: Studio presentation
+		lineageTag: 64244182-1f20-4f7a-afa4-65c95691d6e2
+
+	measure 'Test Duration' = FORMAT([Assumed Weeks],"0") & "-week test"
+		displayFolder: Studio presentation
+		lineageTag: 966d475c-a4ea-499d-8efd-b610c685ed4b
+
+	measure 'KPI Baseline' = VAR V=[Baseline Sales] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: d4ff8b48-e9f2-4ba3-a23e-a15a2900ecd5
+
+	measure 'KPI Sales' = VAR V=[Projected Sales] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 331dc7a8-e7ee-4f52-b658-17423750c82f
+
+	measure 'KPI Contribution' = VAR V=[Projected Contribution] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: cb85e27b-d6e2-40bb-a578-f0c4c95a0e28
+
+	measure 'KPI Break Even' = IF(ISBLANK([Break Even Volume Change %]),"No finite result",FORMAT([Break Even Volume Change %],"0.0%"))
+		displayFolder: Studio presentation
+		lineageTag: 1d06304c-ed7a-46aa-9e6e-982e66d4ade8
+
+	measure 'Baseline Caption' = FORMAT([Active Stores],"0") & " stores · " & FORMAT([Assumed Weeks]*7,"0") & " modeled days / " & FORMAT([Reference Days],"0") & " reference days"
+		displayFolder: Studio presentation
+		lineageTag: 8ea8fdd7-3acf-4108-b3be-3a4271f25a3d
+
+	measure 'Sales Caption' = FORMAT([Sales Change],"+$#,0;-$#,0;$0") & " vs normalized baseline"
+		displayFolder: Studio presentation
+		lineageTag: f7f53080-f850-45ca-86a7-eb25948266b8
+
+	measure 'Break Caption' = IF(ISBLANK([Break Even Volume Change %]),"Review exposure and unit economics","At current price, cost and coverage")
+		displayFolder: Studio presentation
+		lineageTag: e30bb8e9-abd3-44ba-abe3-0ea326678287
+
+	measure 'Brief Economics' = IF([Model Ready],FORMAT([Sales Change],"+$#,0.00;-$#,0.00;$0.00") & " modeled sales change becomes " & FORMAT([Incremental Contribution],"+$#,0.00;-$#,0.00;$0.00") & " contribution change after " & FORMAT([Total Test Cost],"$#,0.00") & " incremental test costs.","Select one value per assumption and a reference period with sales.")
+		displayFolder: Studio presentation
+		lineageTag: 4b06240e-4667-4794-8663-bc16244ab63d
+
+	measure 'Brief Hurdle' = IF(ISBLANK([Break Even Volume Change %]),"There is no finite break-even volume change under these unit economics and exposure assumptions.",FORMAT([Break Even Volume Change %],"0.0%") & " gross volume change is the break-even point. The current " & FORMAT([Assumed Volume Change %],"0.0%") & " assumption is " & FORMAT(ABS([Lift Gap (pp)]),"0.0") & " pp " & IF([Lift Gap (pp)]>=0,"above","below") & " that point.")
+		displayFolder: Studio presentation
+		lineageTag: 0fce5c34-8694-486e-8483-b200f3a29847
+
+	measure 'Brief Pilot' = "Make the next step a measured pilot. Define treatment and holdout stores, check comparable baselines and supply capacity, and measure contribution guardrails before a wider rollout."
+		displayFolder: Studio presentation
+		lineageTag: 6d1f8bca-4d96-44fa-83be-ae550b843a11
+
+	measure 'Bridge Caption' = FORMAT([Incremental Contribution],"+$#,0.00;-$#,0.00;$0.00") & " = volume + price + unit cost − variable − fixed"
+		displayFolder: Studio presentation
+		lineageTag: 30d84ca0-24d6-415f-93c8-0d39a0b5a0cb
+
+	measure 'Pilot Rank' =
+			VAR K=SELECTEDVALUE(DimStore[STORE_KEY])
+			VAR V=[Pilot Score]
+			RETURN IF([Model Ready] && NOT ISBLANK(K),1+COUNTROWS(FILTER(ALLSELECTED(DimStore),VAR OtherScore=CALCULATE([Pilot Score]) RETURN OtherScore>V || (OtherScore=V && DimStore[STORE_KEY]<K))))
+		formatString: 0
+		displayFolder: Studio presentation
+		lineageTag: 65b8169f-3c10-47f3-a3ae-7fe8b74a1cae
+
+	measure 'Top Pilot Contribution' = IF([Pilot Rank]<=8,[Incremental Contribution])
+		formatString: $#,0.00;-$#,0.00;$0.00
+		displayFolder: Studio presentation
+		lineageTag: f7cf00bd-7137-4a1c-b4a8-0d3b1cfecf85
+
+	measure 'Region Central' = VAR V=CALCULATE([Incremental Contribution],REMOVEFILTERS(DimStore),DimStore[REGION]="Central") RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 6f38522c-410e-428e-88c9-b74fd6895c2b
+
+	measure 'Region East' = VAR V=CALCULATE([Incremental Contribution],REMOVEFILTERS(DimStore),DimStore[REGION]="East") RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 987a1b2c-354a-46eb-b67a-be6e1c3173d7
+
+	measure 'Region North' = VAR V=CALCULATE([Incremental Contribution],REMOVEFILTERS(DimStore),DimStore[REGION]="North") RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 9995f005-48ae-4721-a5b9-c43f23de801e
+
+	measure 'Region West' = VAR V=CALCULATE([Incremental Contribution],REMOVEFILTERS(DimStore),DimStore[REGION]="West") RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: d77165d4-e897-4169-9100-b4080b14aa85
+
+	measure 'Live scenario Delta' = VAR V=[Incremental Contribution] RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 85130e3d-0020-4000-a3ee-7caf2a357540
+
+	measure 'Live scenario Economics' = FORMAT([Projected Sales],"$#,0") & " sales · " & FORMAT([Projected Contribution],"$#,0") & " contribution"
+		displayFolder: Studio presentation
+		lineageTag: 065ed6cb-df94-40e5-9dce-1cb31b04e290
+
+	measure 'Live scenario Inputs' = "Price " & FORMAT([Assumed Price Change %],"+0.0%;-0.0%;0%") & " · Volume " & FORMAT([Assumed Volume Change %],"+0.0%;-0.0%;0%") & " · Unit cost " & FORMAT([Assumed Unit Cost Change %],"+0.0%;-0.0%;0%")
+		displayFolder: Studio presentation
+		lineageTag: d5a4ea38-fcf2-4165-8ccf-a6dcfa5c06ba
+
+	measure 'Alternative A Delta' = VAR V=[A Incremental Contribution] RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 3025653e-2fa7-45bd-8836-08aa8cd6d32c
+
+	measure 'Alternative A Economics' = FORMAT([A Projected Sales],"$#,0") & " sales · " & FORMAT([A Projected Contribution],"$#,0") & " contribution"
+		displayFolder: Studio presentation
+		lineageTag: 876a4caf-7fef-4fe7-852f-f6bc2c75b275
+
+	measure 'Alternative A Inputs' = "Price " & FORMAT([A Assumed Price Change %],"+0.0%;-0.0%;0%") & " · Volume " & FORMAT([A Assumed Volume Change %],"+0.0%;-0.0%;0%") & " · Unit cost " & FORMAT([A Assumed Unit Cost Change %],"+0.0%;-0.0%;0%")
+		displayFolder: Studio presentation
+		lineageTag: cc924f9d-e0fe-4458-a3ec-80a61714c67e
+
+	measure 'Alternative B Delta' = VAR V=[B Incremental Contribution] RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: a45f3108-96ac-4d5f-98eb-1679cb3f74fa
+
+	measure 'Alternative B Economics' = FORMAT([B Projected Sales],"$#,0") & " sales · " & FORMAT([B Projected Contribution],"$#,0") & " contribution"
+		displayFolder: Studio presentation
+		lineageTag: 6cae1bc4-d569-4651-af21-cd9f6023189e
+
+	measure 'Alternative B Inputs' = "Price " & FORMAT([B Assumed Price Change %],"+0.0%;-0.0%;0%") & " · Volume " & FORMAT([B Assumed Volume Change %],"+0.0%;-0.0%;0%") & " · Unit cost " & FORMAT([B Assumed Unit Cost Change %],"+0.0%;-0.0%;0%")
+		displayFolder: Studio presentation
+		lineageTag: 67b4d23c-dff1-45b7-8d37-b4148c5d8975
+
+	measure 'Low Display' = VAR V=[Low Case Contribution Change] RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 538434c6-e9f5-4938-9528-1fb2754f00ff
+
+	measure 'Central Display' = VAR V=[Incremental Contribution] RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: 7e1edf8c-3947-4c41-aced-b8e23777758e
+
+	measure 'High Display' = VAR V=[High Case Contribution Change] RETURN IF(ISBLANK(V), "—", IF(V>=0,"+", "-") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Studio presentation
+		lineageTag: dae01e0f-305f-4bea-af88-605dd3b4f5a5
+
+	measure 'Profit Frontier SVG' =
+			VAR Points=ADDCOLUMNS(GENERATESERIES(-20,50,1),"D",VAR LiftN=[Value] RETURN CALCULATE([Response Contribution Change],REMOVEFILTERS(AxisLift),TREATAS({LiftN},AxisLift[VALUE])))
+			VAR FloorV=MIN(0,MINX(Points,[D]))
+			VAR CeilV=MAX(0,MAXX(Points,[D]))
+			VAR PaddingV=MAX(100,(CeilV-FloorV)*0.12)
+			VAR LowV=FloorV-PaddingV
+			VAR HighV=CeilV+PaddingV
+			VAR SpanV=HighV-LowV
+			VAR ZeroY=206-DIVIDE(-LowV,SpanV)*174
+			VAR PathV=CONCATENATEX(Points,FORMAT(56+DIVIDE([Value]+20,70)*564,"0.00","en-US") & "," & FORMAT(206-DIVIDE([D]-LowV,SpanV)*174,"0.00","en-US")," ",[Value],ASC)
+			VAR GridV=CONCATENATEX(GENERATESERIES(0,3,1),VAR Y=206-[Value]*58 VAR Amount=LowV+SpanV*[Value]/3 RETURN "<line x1='56' x2='620' y1='" & Y & "' y2='" & Y & "' stroke='#E3EDF0'/><text x='47' y='" & (Y+4) & "' text-anchor='end' font-size='10' fill='#7C939F'>" & FORMAT(Amount/1000,"$0.0K;-$0.0K","en-US") & "</text>","")
+			VAR Ticks=CONCATENATEX(FILTER(GENERATESERIES(-20,50,10),TRUE()),"<text x='" & (56+DIVIDE([Value]+20,70)*564) & "' y='230' text-anchor='middle' fill='#7C939F' font-size='10'>" & [Value] & "%</text>","")
+			VAR CurrentX=56+DIVIDE([Assumed Volume Change %]*100+20,70)*564
+			VAR CurrentY=206-DIVIDE([Incremental Contribution]-LowV,SpanV)*174
+			VAR BreakX=56+DIVIDE([Break Even Volume Change %]*100+20,70)*564
+			VAR BreakV=IF(NOT ISBLANK([Break Even Volume Change %]) && BreakX>=56 && BreakX<=620,"<line x1='" & BreakX & "' x2='" & BreakX & "' y1='22' y2='206' stroke='#8CB9AA' stroke-dasharray='3 4'/><text x='" & MIN(BreakX,525) & "' y='14' font-size='10' fill='#7C939F'>Break-even " & FORMAT([Break Even Volume Change %],"0.0%") & "</text>","")
+			VAR SVG="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 244' font-family='Segoe UI,Arial'>" & GridV & "<polygon points='56," & ZeroY & " " & PathV & " 620," & ZeroY & "' fill='#DCF5EF' opacity='.7'/><line x1='56' x2='620' y1='" & ZeroY & "' y2='" & ZeroY & "' stroke='#A4BBC5' stroke-dasharray='4 4'/>" & BreakV & "<polyline points='" & PathV & "' fill='none' stroke='#00B4C6' stroke-width='3'/><line x1='" & CurrentX & "' x2='" & CurrentX & "' y1='" & CurrentY & "' y2='206' stroke='#9FDCD6'/><circle cx='" & CurrentX & "' cy='" & CurrentY & "' r='5' stroke='#00B4C6' stroke-width='2' fill='white'/>" & Ticks & "</svg>"
+			RETURN IF([Model Ready],"data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SVG,"%","%25"),"#","%23"))
+		displayFolder: Native vector visuals
+		lineageTag: 747bfc7c-a143-47d3-95d7-fd83fc4f071b
+		dataCategory: ImageUrl
+
+	measure 'Contribution Waterfall SVG' =
+			VAR BaseV=[Baseline Contribution]
+			VAR V=BaseV+[Volume Effect]
+			VAR P=V+[Price Effect]
+			VAR CostV=P+[Unit Cost Effect]
+			VAR X=CostV+[Variable Cost Effect]
+			VAR F=X+[Fixed Cost Effect]
+			VAR Bars=UNION(ROW("I",0,"Label","Baseline","Start",0,"Finish",BaseV,"Amount",BaseV),ROW("I",1,"Label","Volume","Start",BaseV,"Finish",V,"Amount",[Volume Effect]),ROW("I",2,"Label","Price","Start",V,"Finish",P,"Amount",[Price Effect]),ROW("I",3,"Label","Unit cost","Start",P,"Finish",CostV,"Amount",[Unit Cost Effect]),ROW("I",4,"Label","Variable","Start",CostV,"Finish",X,"Amount",[Variable Cost Effect]),ROW("I",5,"Label","Fixed","Start",X,"Finish",F,"Amount",[Fixed Cost Effect]),ROW("I",6,"Label","Scenario","Start",0,"Finish",F,"Amount",F))
+			VAR LowV=MIN(0,MINX(Bars,MIN([Start],[Finish])))
+			VAR HighV=MAX(1,MAXX(Bars,MAX([Start],[Finish])))*1.14
+			VAR SpanV=HighV-LowV
+			VAR Shapes=CONCATENATEX(Bars,VAR LeftX=14+[I]*78 VAR TopY=238-DIVIDE(MAX([Start],[Finish])-LowV,SpanV)*210 VAR BottomY=238-DIVIDE(MIN([Start],[Finish])-LowV,SpanV)*210 VAR ColorV=SWITCH([I],0,"#254E66",6,"#00A9B5",IF([Amount]>=0,"#72CDB4","#D8AA87")) RETURN "<rect x='" & LeftX & "' y='" & TopY & "' width='46' height='" & MAX(1,BottomY-TopY) & "' rx='2' fill='" & ColorV & "'/><text x='" & (LeftX+23) & "' y='" & MAX(14,TopY-9) & "' font-size='10' text-anchor='middle' fill='#5A7C8D'>" & FORMAT([Amount]/1000,"$0.0K;-$0.0K;$0","en-US") & "</text><text x='" & (LeftX+23) & "' y='264' font-size='10' text-anchor='middle' fill='#7C939F'>" & [Label] & "</text>","",[I],ASC)
+			VAR SVG="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 282' font-family='Segoe UI,Arial'>" & Shapes & "</svg>"
+			RETURN IF([Model Ready],"data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(SVG,"%","%25"),"#","%23"))
+		displayFolder: Native vector visuals
+		lineageTag: 1e308080-94ea-489b-8d1b-ade6ee315729
+		dataCategory: ImageUrl
+
+	measure 'Cell00 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({500},AxisPrice[VALUE]),TREATAS({0},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 1916a4dd-3ce1-4842-b484-203973d63eba
+
+	measure 'Cell00 Label' = VAR V=[Cell00 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 222e5832-359f-4c4d-8860-ccdc512a3277
+
+	measure 'Cell00 Fill' = IF([Cell00 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 287b4929-f0f4-4dd0-b856-9cbeacdb4a2f
+
+	measure 'Cell00 Outline' = IF(ABS([Assumed Price Change %]-(5/100))<0.000001 && ABS([Assumed Volume Change %]-(0/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: d8369f23-c705-44bc-a7be-bd8236980b6f
+
+	measure 'Cell01 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({500},AxisPrice[VALUE]),TREATAS({5},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: e0b68cff-a10e-4259-854b-3a4553086f12
+
+	measure 'Cell01 Label' = VAR V=[Cell01 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: f825b5b9-a8de-4467-b491-0a958f35d5ba
+
+	measure 'Cell01 Fill' = IF([Cell01 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: a8f17d13-8050-4311-b50e-cd381a194144
+
+	measure 'Cell01 Outline' = IF(ABS([Assumed Price Change %]-(5/100))<0.000001 && ABS([Assumed Volume Change %]-(5/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: de9b7cc9-6b8d-4919-89c8-be3dbba0e052
+
+	measure 'Cell02 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({500},AxisPrice[VALUE]),TREATAS({10},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: abfa31d6-d952-44ed-a0e2-350faacbac9a
+
+	measure 'Cell02 Label' = VAR V=[Cell02 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 09e1d4be-48a8-4fb0-b985-95a4deb41942
+
+	measure 'Cell02 Fill' = IF([Cell02 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 043a31ea-a853-429e-abb9-ee1cb818b7db
+
+	measure 'Cell02 Outline' = IF(ABS([Assumed Price Change %]-(5/100))<0.000001 && ABS([Assumed Volume Change %]-(10/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: f3ab0b2b-4e65-4f9c-a35d-75e9f8bb40ec
+
+	measure 'Cell03 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({500},AxisPrice[VALUE]),TREATAS({15},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 5ea26171-650f-44d9-9461-3be4b0792923
+
+	measure 'Cell03 Label' = VAR V=[Cell03 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 901759d6-6f60-4a48-8355-94cf5f9de8dd
+
+	measure 'Cell03 Fill' = IF([Cell03 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 2c44372b-4a2d-4ad3-8408-8251a1c482b6
+
+	measure 'Cell03 Outline' = IF(ABS([Assumed Price Change %]-(5/100))<0.000001 && ABS([Assumed Volume Change %]-(15/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 3cb628ef-aec4-4e6e-b9fa-0226278756c2
+
+	measure 'Cell04 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({500},AxisPrice[VALUE]),TREATAS({20},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: c54e50e6-0255-48d1-be0a-016017b6f9ab
+
+	measure 'Cell04 Label' = VAR V=[Cell04 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 36615630-a934-4695-ac74-edcd734e684d
+
+	measure 'Cell04 Fill' = IF([Cell04 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: e9a4e26f-ec72-476b-aefe-a5dfd71422ba
+
+	measure 'Cell04 Outline' = IF(ABS([Assumed Price Change %]-(5/100))<0.000001 && ABS([Assumed Volume Change %]-(20/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 6de378fb-816a-474e-aa6e-691067e01dec
+
+	measure 'Cell05 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({500},AxisPrice[VALUE]),TREATAS({30},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: bf8dbd41-e692-47cc-9d1e-05ddb5a9285e
+
+	measure 'Cell05 Label' = VAR V=[Cell05 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: eb52ff2d-8bcb-42de-ad6d-ce4ca7da103c
+
+	measure 'Cell05 Fill' = IF([Cell05 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: d9cc663d-2612-44f2-97ab-a41c743fa7e3
+
+	measure 'Cell05 Outline' = IF(ABS([Assumed Price Change %]-(5/100))<0.000001 && ABS([Assumed Volume Change %]-(30/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 48b8b911-12f8-4efd-968d-5742a7ba44c1
+
+	measure 'Cell06 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({500},AxisPrice[VALUE]),TREATAS({40},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: a373643b-908f-4455-a598-fd14ff46e7ba
+
+	measure 'Cell06 Label' = VAR V=[Cell06 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 3e6fd4bc-0117-4a7f-b0a3-748fa424c4ec
+
+	measure 'Cell06 Fill' = IF([Cell06 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: ef3b190b-4ccd-4d7a-8faa-7ab65539f495
+
+	measure 'Cell06 Outline' = IF(ABS([Assumed Price Change %]-(5/100))<0.000001 && ABS([Assumed Volume Change %]-(40/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 56df0974-0709-4d05-b114-138c3d9a8692
+
+	measure 'Cell07 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({500},AxisPrice[VALUE]),TREATAS({50},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: c8a4df62-a8c4-4be3-9d47-8766d24b7bde
+
+	measure 'Cell07 Label' = VAR V=[Cell07 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: d292e26d-8020-4340-be39-19953264bec4
+
+	measure 'Cell07 Fill' = IF([Cell07 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 74c906b9-d769-4933-aabb-d850b7600270
+
+	measure 'Cell07 Outline' = IF(ABS([Assumed Price Change %]-(5/100))<0.000001 && ABS([Assumed Volume Change %]-(50/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 704c64dd-34fa-473c-bbff-341bbdeddb28
+
+	measure 'Cell10 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({0},AxisPrice[VALUE]),TREATAS({0},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: a869f032-80a7-424d-ba6f-3ac2ffb70c76
+
+	measure 'Cell10 Label' = VAR V=[Cell10 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: d367471d-b876-43a3-9896-c612e94490ca
+
+	measure 'Cell10 Fill' = IF([Cell10 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: b81cb062-5c17-4399-ad76-cfa81545aac7
+
+	measure 'Cell10 Outline' = IF(ABS([Assumed Price Change %]-(0/100))<0.000001 && ABS([Assumed Volume Change %]-(0/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: b8451dea-1e6e-4f1e-b50f-37cd53fd9e1a
+
+	measure 'Cell11 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({0},AxisPrice[VALUE]),TREATAS({5},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 482f4115-ebf2-4323-8dbb-0677bcb82e18
+
+	measure 'Cell11 Label' = VAR V=[Cell11 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: d51da1bc-fb09-4e59-ac85-20ff4981f15e
+
+	measure 'Cell11 Fill' = IF([Cell11 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 81adb8eb-d965-49da-ba11-e267ee5f4b25
+
+	measure 'Cell11 Outline' = IF(ABS([Assumed Price Change %]-(0/100))<0.000001 && ABS([Assumed Volume Change %]-(5/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 6e3e6161-8fff-413b-baad-654d27345ad1
+
+	measure 'Cell12 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({0},AxisPrice[VALUE]),TREATAS({10},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: e47e99ae-349c-4999-ace2-d99f5b1513eb
+
+	measure 'Cell12 Label' = VAR V=[Cell12 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 86e67fbb-e9cb-4894-a677-09d5ab4cffb3
+
+	measure 'Cell12 Fill' = IF([Cell12 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 532a3a3f-f19c-4f98-8e96-16cf59339f29
+
+	measure 'Cell12 Outline' = IF(ABS([Assumed Price Change %]-(0/100))<0.000001 && ABS([Assumed Volume Change %]-(10/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: fe3e74e2-7a81-4b53-a6ab-7c94a6627118
+
+	measure 'Cell13 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({0},AxisPrice[VALUE]),TREATAS({15},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 380a4928-1c2a-4195-bdfd-05c1507f4e2f
+
+	measure 'Cell13 Label' = VAR V=[Cell13 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 4046f613-9f93-4c67-bd59-f7547cf44902
+
+	measure 'Cell13 Fill' = IF([Cell13 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: e579621a-42dc-452e-9cd5-3246932b61d9
+
+	measure 'Cell13 Outline' = IF(ABS([Assumed Price Change %]-(0/100))<0.000001 && ABS([Assumed Volume Change %]-(15/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 31c7ee0b-c1ed-4936-b7b4-d1ad075832d7
+
+	measure 'Cell14 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({0},AxisPrice[VALUE]),TREATAS({20},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 955b7d9c-4add-482b-84fb-1de1e4d48339
+
+	measure 'Cell14 Label' = VAR V=[Cell14 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 2b7b8721-2647-42a3-b76e-438acbe4b845
+
+	measure 'Cell14 Fill' = IF([Cell14 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 55604038-eba9-4129-bb64-7e6b89a12bc5
+
+	measure 'Cell14 Outline' = IF(ABS([Assumed Price Change %]-(0/100))<0.000001 && ABS([Assumed Volume Change %]-(20/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: d5bef672-adc1-4de6-8946-5a58036c0f33
+
+	measure 'Cell15 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({0},AxisPrice[VALUE]),TREATAS({30},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 4c75017c-666e-4872-9c9a-3a5e5dd75809
+
+	measure 'Cell15 Label' = VAR V=[Cell15 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 22bc7784-4024-4b53-bdd6-680e3be0a9db
+
+	measure 'Cell15 Fill' = IF([Cell15 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: d41121cd-a7ed-4968-90a0-93457ce23f3b
+
+	measure 'Cell15 Outline' = IF(ABS([Assumed Price Change %]-(0/100))<0.000001 && ABS([Assumed Volume Change %]-(30/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: ed583a44-d11c-48e5-8ad4-995330947065
+
+	measure 'Cell16 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({0},AxisPrice[VALUE]),TREATAS({40},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 7acb93d3-78a8-4686-a7a6-71a2b397b289
+
+	measure 'Cell16 Label' = VAR V=[Cell16 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 1f43e576-b4af-4de7-977a-cac5f4d7a1a0
+
+	measure 'Cell16 Fill' = IF([Cell16 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: fff5ac8e-97a4-46ba-bb00-1570a4ee6536
+
+	measure 'Cell16 Outline' = IF(ABS([Assumed Price Change %]-(0/100))<0.000001 && ABS([Assumed Volume Change %]-(40/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: c6f22c2a-80c9-4669-a9c0-2e4ccf5ae542
+
+	measure 'Cell17 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({0},AxisPrice[VALUE]),TREATAS({50},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 69982025-37fe-4fc9-9180-c5fb9b7d6505
+
+	measure 'Cell17 Label' = VAR V=[Cell17 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: fb63e60a-6ccb-4543-a18f-ce1c6e599ad6
+
+	measure 'Cell17 Fill' = IF([Cell17 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: a6957a1a-318a-42ab-821b-53930d453e7b
+
+	measure 'Cell17 Outline' = IF(ABS([Assumed Price Change %]-(0/100))<0.000001 && ABS([Assumed Volume Change %]-(50/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 914e4d8a-042f-4bb2-af3a-8b439e2da1a9
+
+	measure 'Cell20 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-500},AxisPrice[VALUE]),TREATAS({0},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 9d78ac2c-4c47-45a5-876b-8b6930a26048
+
+	measure 'Cell20 Label' = VAR V=[Cell20 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 1623ca7c-acc9-4c3c-849d-f77234ef76b7
+
+	measure 'Cell20 Fill' = IF([Cell20 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 9a890b2d-c554-4949-97f8-8ca8f2127a7d
+
+	measure 'Cell20 Outline' = IF(ABS([Assumed Price Change %]-(-5/100))<0.000001 && ABS([Assumed Volume Change %]-(0/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 5eae6889-6037-4afd-8959-fb3c1b5d3d67
+
+	measure 'Cell21 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-500},AxisPrice[VALUE]),TREATAS({5},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 7f7f16e0-ae10-44c7-b416-a8731a585b17
+
+	measure 'Cell21 Label' = VAR V=[Cell21 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 95377e0d-14cc-47a5-868f-890d1754f74b
+
+	measure 'Cell21 Fill' = IF([Cell21 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 547a0226-84ea-4049-8ad2-fe687d20764e
+
+	measure 'Cell21 Outline' = IF(ABS([Assumed Price Change %]-(-5/100))<0.000001 && ABS([Assumed Volume Change %]-(5/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 20eea9ed-5c2c-4e5e-86d5-d2e938531416
+
+	measure 'Cell22 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-500},AxisPrice[VALUE]),TREATAS({10},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: c04e71a9-0812-4d7c-a60b-f8638d024a53
+
+	measure 'Cell22 Label' = VAR V=[Cell22 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: fa4f393d-6728-4110-87c0-7db631c17506
+
+	measure 'Cell22 Fill' = IF([Cell22 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 5bab0599-9bb9-467b-a9e2-e47c33b12a05
+
+	measure 'Cell22 Outline' = IF(ABS([Assumed Price Change %]-(-5/100))<0.000001 && ABS([Assumed Volume Change %]-(10/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: c70b6a2c-f70e-4997-bead-18ed18c25c93
+
+	measure 'Cell23 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-500},AxisPrice[VALUE]),TREATAS({15},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 9269c3d5-e41b-4613-bbc8-d7d9506ddf94
+
+	measure 'Cell23 Label' = VAR V=[Cell23 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 3b2a65b9-9dd7-410f-8820-56b2d1614e84
+
+	measure 'Cell23 Fill' = IF([Cell23 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 259a150c-09c1-464e-81ca-e423694d4fff
+
+	measure 'Cell23 Outline' = IF(ABS([Assumed Price Change %]-(-5/100))<0.000001 && ABS([Assumed Volume Change %]-(15/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: ff8d31fc-b784-40b7-9059-ea35f08f54bd
+
+	measure 'Cell24 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-500},AxisPrice[VALUE]),TREATAS({20},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 1da48941-ad26-476d-8e7d-fc22a690c420
+
+	measure 'Cell24 Label' = VAR V=[Cell24 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: cb56be49-5511-4d0e-af20-748157c752e0
+
+	measure 'Cell24 Fill' = IF([Cell24 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: b23bbc70-d03f-4eaf-af69-bfdbeff68dca
+
+	measure 'Cell24 Outline' = IF(ABS([Assumed Price Change %]-(-5/100))<0.000001 && ABS([Assumed Volume Change %]-(20/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 900042a7-291c-4aa8-8f7b-56e120c68f1e
+
+	measure 'Cell25 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-500},AxisPrice[VALUE]),TREATAS({30},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: f9a40127-7257-41a7-a5f9-8afa77b9d21d
+
+	measure 'Cell25 Label' = VAR V=[Cell25 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 033da494-aa3d-4a33-9e50-df6acf7df925
+
+	measure 'Cell25 Fill' = IF([Cell25 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: e47ad60b-17a4-4a56-bcd1-91c599293985
+
+	measure 'Cell25 Outline' = IF(ABS([Assumed Price Change %]-(-5/100))<0.000001 && ABS([Assumed Volume Change %]-(30/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 3987a084-d524-4251-a05a-b04229446f34
+
+	measure 'Cell26 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-500},AxisPrice[VALUE]),TREATAS({40},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 06e1e27c-7619-4a2e-bd50-23b8044ef9ca
+
+	measure 'Cell26 Label' = VAR V=[Cell26 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 5449d72c-77b7-4757-b353-48354e7ff8d2
+
+	measure 'Cell26 Fill' = IF([Cell26 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: debaff04-bfdd-4e5b-a695-f6d5919f9386
+
+	measure 'Cell26 Outline' = IF(ABS([Assumed Price Change %]-(-5/100))<0.000001 && ABS([Assumed Volume Change %]-(40/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 5695e29d-b8f4-45e6-89ba-512031e72a1f
+
+	measure 'Cell27 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-500},AxisPrice[VALUE]),TREATAS({50},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 3f6675a4-e804-43e1-98a5-b758df7910d6
+
+	measure 'Cell27 Label' = VAR V=[Cell27 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 015f5fa3-37b7-4ac4-85fe-36f813ccaa68
+
+	measure 'Cell27 Fill' = IF([Cell27 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: d6c24c6b-999d-4418-9d31-07c1f2123d07
+
+	measure 'Cell27 Outline' = IF(ABS([Assumed Price Change %]-(-5/100))<0.000001 && ABS([Assumed Volume Change %]-(50/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 1989eaeb-82b7-49de-8285-92559b3be6ed
+
+	measure 'Cell30 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1000},AxisPrice[VALUE]),TREATAS({0},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 5daac839-15a4-49d1-8476-fdd8b2aad826
+
+	measure 'Cell30 Label' = VAR V=[Cell30 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 989f9ac0-0203-415c-9ba2-768c7b1505e4
+
+	measure 'Cell30 Fill' = IF([Cell30 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: ef858b59-9a09-4a8d-92ec-331a657539e4
+
+	measure 'Cell30 Outline' = IF(ABS([Assumed Price Change %]-(-10/100))<0.000001 && ABS([Assumed Volume Change %]-(0/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 7ff1ed8b-e9e2-4320-9900-72b12d1c10e2
+
+	measure 'Cell31 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1000},AxisPrice[VALUE]),TREATAS({5},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 6eecf5ae-8ea3-43d6-8774-e37e0448c630
+
+	measure 'Cell31 Label' = VAR V=[Cell31 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: c7225a83-6e47-4f45-9c80-d96cddb2750e
+
+	measure 'Cell31 Fill' = IF([Cell31 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 4240a620-4173-4791-a795-b90dd24a45a9
+
+	measure 'Cell31 Outline' = IF(ABS([Assumed Price Change %]-(-10/100))<0.000001 && ABS([Assumed Volume Change %]-(5/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 1fe4f156-817b-41c6-bdf3-adcaa3031c69
+
+	measure 'Cell32 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1000},AxisPrice[VALUE]),TREATAS({10},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 6e841633-41de-424f-acd2-989fd5846c20
+
+	measure 'Cell32 Label' = VAR V=[Cell32 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: b4481f45-9cea-44b0-b180-51ba03b18c9b
+
+	measure 'Cell32 Fill' = IF([Cell32 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: c30d3fbf-1c64-4827-ac47-2296eb834f90
+
+	measure 'Cell32 Outline' = IF(ABS([Assumed Price Change %]-(-10/100))<0.000001 && ABS([Assumed Volume Change %]-(10/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: ad51cc8d-9529-47d3-a696-40177bc59a82
+
+	measure 'Cell33 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1000},AxisPrice[VALUE]),TREATAS({15},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 5d1145ce-d24c-414a-9635-eb4f084fd306
+
+	measure 'Cell33 Label' = VAR V=[Cell33 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 6ead2fbe-ea9c-44bc-82cf-7f149ba97168
+
+	measure 'Cell33 Fill' = IF([Cell33 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 77927f5b-40a3-475d-99b4-828c81f2e28f
+
+	measure 'Cell33 Outline' = IF(ABS([Assumed Price Change %]-(-10/100))<0.000001 && ABS([Assumed Volume Change %]-(15/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 289ddec8-6503-48e4-8ecd-37ebefa1606f
+
+	measure 'Cell34 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1000},AxisPrice[VALUE]),TREATAS({20},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 47e4ff03-9d3b-4ecc-8f45-785b3e5339a8
+
+	measure 'Cell34 Label' = VAR V=[Cell34 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 22ae558d-4112-4702-99d7-857862b0e373
+
+	measure 'Cell34 Fill' = IF([Cell34 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: ae7a5922-ea72-4cca-9fd1-a396cb785338
+
+	measure 'Cell34 Outline' = IF(ABS([Assumed Price Change %]-(-10/100))<0.000001 && ABS([Assumed Volume Change %]-(20/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 2616304f-cb8a-4c8b-b455-47b307bbb276
+
+	measure 'Cell35 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1000},AxisPrice[VALUE]),TREATAS({30},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 6407eaea-8455-4655-a55b-73982612d865
+
+	measure 'Cell35 Label' = VAR V=[Cell35 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 9f067bd5-7836-4fc3-8c79-fa7707c512ee
+
+	measure 'Cell35 Fill' = IF([Cell35 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 68e271dc-b03d-4c5c-b3dd-f69ff1192e48
+
+	measure 'Cell35 Outline' = IF(ABS([Assumed Price Change %]-(-10/100))<0.000001 && ABS([Assumed Volume Change %]-(30/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 21cec1ea-f6a1-4ab6-8c80-ff8a439fda07
+
+	measure 'Cell36 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1000},AxisPrice[VALUE]),TREATAS({40},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 732dc434-3222-4e14-a163-796f48ac7218
+
+	measure 'Cell36 Label' = VAR V=[Cell36 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 6a3f900f-1f22-473a-a71a-bfd2c486c7ed
+
+	measure 'Cell36 Fill' = IF([Cell36 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 8abd49b0-6bc5-4a35-8b16-b9d762f8bc15
+
+	measure 'Cell36 Outline' = IF(ABS([Assumed Price Change %]-(-10/100))<0.000001 && ABS([Assumed Volume Change %]-(40/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: ab517c4a-9440-4e28-887e-2df40393b200
+
+	measure 'Cell37 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1000},AxisPrice[VALUE]),TREATAS({50},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 9eabfb7f-63af-4c1a-9df0-970f1f23ce14
+
+	measure 'Cell37 Label' = VAR V=[Cell37 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: cbc1677c-6b76-4faa-8374-739b8ffaeea4
+
+	measure 'Cell37 Fill' = IF([Cell37 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: e8f7eeee-92fd-43a0-bb11-47a47134a257
+
+	measure 'Cell37 Outline' = IF(ABS([Assumed Price Change %]-(-10/100))<0.000001 && ABS([Assumed Volume Change %]-(50/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 337d7044-8235-48dd-85c2-c4a51eba65bb
+
+	measure 'Cell40 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1500},AxisPrice[VALUE]),TREATAS({0},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: af4b8ec1-517a-4202-beb0-d5fb54ca929a
+
+	measure 'Cell40 Label' = VAR V=[Cell40 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 5526d818-e194-4a03-9df6-998035ddeb09
+
+	measure 'Cell40 Fill' = IF([Cell40 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 7cc81b0f-3836-496d-9098-78a07101b5e8
+
+	measure 'Cell40 Outline' = IF(ABS([Assumed Price Change %]-(-15/100))<0.000001 && ABS([Assumed Volume Change %]-(0/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 3b9a5de5-fb87-487d-92a3-6943c1d71a28
+
+	measure 'Cell41 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1500},AxisPrice[VALUE]),TREATAS({5},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: ccd7214c-f253-492c-85fa-490f95e6fe92
+
+	measure 'Cell41 Label' = VAR V=[Cell41 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: cf2b60d9-74ce-4fa6-995a-69d12f31b7f1
+
+	measure 'Cell41 Fill' = IF([Cell41 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 35a995ff-913f-4eef-885b-44bcb7f19805
+
+	measure 'Cell41 Outline' = IF(ABS([Assumed Price Change %]-(-15/100))<0.000001 && ABS([Assumed Volume Change %]-(5/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 14bb9a00-6a98-40c5-a644-998bc2015c6a
+
+	measure 'Cell42 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1500},AxisPrice[VALUE]),TREATAS({10},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: d606fe6d-16f8-4f57-b422-cb97acbd862f
+
+	measure 'Cell42 Label' = VAR V=[Cell42 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 3398aa55-5d1c-46db-a0e7-60c49a550318
+
+	measure 'Cell42 Fill' = IF([Cell42 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: fb0ba3a0-d347-4e79-9eec-6c203112551f
+
+	measure 'Cell42 Outline' = IF(ABS([Assumed Price Change %]-(-15/100))<0.000001 && ABS([Assumed Volume Change %]-(10/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: a1779dd5-e6d4-4901-9a7e-3efb3cc935a5
+
+	measure 'Cell43 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1500},AxisPrice[VALUE]),TREATAS({15},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: dd9fbfe4-051a-45e4-9fba-459c27ff45df
+
+	measure 'Cell43 Label' = VAR V=[Cell43 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 58c0944d-4da6-4bee-bfbe-47f6c570c8f1
+
+	measure 'Cell43 Fill' = IF([Cell43 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: dd2e1c29-4842-4be9-ae10-fa7e4f311f66
+
+	measure 'Cell43 Outline' = IF(ABS([Assumed Price Change %]-(-15/100))<0.000001 && ABS([Assumed Volume Change %]-(15/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 79a00558-4d2f-4d34-94b9-56adfc3279cf
+
+	measure 'Cell44 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1500},AxisPrice[VALUE]),TREATAS({20},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 9ee2b601-59fe-46b9-832b-92a0eb689908
+
+	measure 'Cell44 Label' = VAR V=[Cell44 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 92814f5b-fe29-491f-bd44-29cd1e3aa678
+
+	measure 'Cell44 Fill' = IF([Cell44 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 4e8aaab1-914e-4bb6-9e6b-f64cd93252ff
+
+	measure 'Cell44 Outline' = IF(ABS([Assumed Price Change %]-(-15/100))<0.000001 && ABS([Assumed Volume Change %]-(20/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 82055b2b-52c4-4bdf-8afb-27ea9374c19c
+
+	measure 'Cell45 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1500},AxisPrice[VALUE]),TREATAS({30},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 586750a9-8d7a-479f-92d0-5175e05556bb
+
+	measure 'Cell45 Label' = VAR V=[Cell45 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: b9b99ac7-338b-4b04-9fc1-fdca43cfc6d9
+
+	measure 'Cell45 Fill' = IF([Cell45 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 758de601-0db1-4110-86de-3c23e106bf85
+
+	measure 'Cell45 Outline' = IF(ABS([Assumed Price Change %]-(-15/100))<0.000001 && ABS([Assumed Volume Change %]-(30/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: dd424945-fcde-4025-a020-348e67f7c09c
+
+	measure 'Cell46 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1500},AxisPrice[VALUE]),TREATAS({40},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 62cdc578-d8ca-401a-8405-41ebe7c49c8d
+
+	measure 'Cell46 Label' = VAR V=[Cell46 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: 96e755b7-3d2e-4e2b-b722-17612462be95
+
+	measure 'Cell46 Fill' = IF([Cell46 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: a13f116c-0d23-40cd-8cae-6e5bde6b3e8d
+
+	measure 'Cell46 Outline' = IF(ABS([Assumed Price Change %]-(-15/100))<0.000001 && ABS([Assumed Volume Change %]-(40/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: bb7d3ecd-1e54-4542-b8ab-8e357d6aba55
+
+	measure 'Cell47 Delta' = CALCULATE([Surface Contribution Change],REMOVEFILTERS(AxisPrice),REMOVEFILTERS(AxisLift),TREATAS({-1500},AxisPrice[VALUE]),TREATAS({50},AxisLift[VALUE]))
+		formatString: $#,0.00;($#,0.00);$0.00
+		displayFolder: Decision surface
+		lineageTag: 219efb9d-f990-4101-ad20-e2844cf38efd
+
+	measure 'Cell47 Label' = VAR V=[Cell47 Delta] RETURN IF(ISBLANK(V), "—", IF(V<0,"-", "") & "$" & SWITCH(TRUE(), ABS(V)>=1000000, FORMAT(ABS(V)/1000000,"0.000") & "M", ABS(V)>=1000, FORMAT(ABS(V)/1000,"0.0") & "K", FORMAT(ABS(V),"0")))
+		displayFolder: Decision surface
+		lineageTag: c93939f2-eb9f-4936-83ff-446f73ee71df
+
+	measure 'Cell47 Fill' = IF([Cell47 Delta]>=0,"#CFF0E6","#F3DDD0")
+		displayFolder: Decision surface
+		lineageTag: 4abe7235-4761-4042-88ce-cb608f4bef5d
+
+	measure 'Cell47 Outline' = IF(ABS([Assumed Price Change %]-(-15/100))<0.000001 && ABS([Assumed Volume Change %]-(50/100))<0.000001,"#082D4A","#FFFFFF")
+		displayFolder: Decision surface
+		lineageTag: 288d9daf-b974-40fe-a6fa-4bc8f5c156ef
+
+	measure 'Pilot Score' = SWITCH(SELECTEDVALUE(RankMetric[METRIC],"Change per $1K sales"),"Contribution change",[Incremental Contribution],"Lowest break-even",IF(ISBLANK([Break Even Volume Change %]),-1E10,-[Break Even Volume Change %]),[Change Per 1K Sales])
+		displayFolder: Studio presentation
+		lineageTag: 28eb1f10-1b76-4657-951b-5e73f0dd0641
+
+	measure 'Region Central Color' = IF(CALCULATE([Incremental Contribution],REMOVEFILTERS(DimStore),DimStore[REGION]="Central")>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 16556d69-b9d5-4d5f-83f1-4b2d44561be8
+
+	measure 'Region East Color' = IF(CALCULATE([Incremental Contribution],REMOVEFILTERS(DimStore),DimStore[REGION]="East")>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 7ea36a1b-665f-4abf-b111-0588682ea910
+
+	measure 'Region North Color' = IF(CALCULATE([Incremental Contribution],REMOVEFILTERS(DimStore),DimStore[REGION]="North")>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 8100636f-c72f-4a80-9c98-4f19e3a0d675
+
+	measure 'Region West Color' = IF(CALCULATE([Incremental Contribution],REMOVEFILTERS(DimStore),DimStore[REGION]="West")>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 58f566be-834e-45ad-b9da-889d57256a0e
+
+	measure 'Alternative A Color' = IF([A Incremental Contribution]>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 73f99696-3eaf-48f1-9dd0-6e9460c2bd6f
+
+	measure 'Alternative B Color' = IF([B Incremental Contribution]>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 3f02768a-b514-4f4a-a143-bcb013adc412
+
+	measure 'Low Color' = IF([Low Case Contribution Change]>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: a2388ff2-fdc1-498f-827d-e3be81ca7f32
+
+	measure 'Central Color' = IF([Incremental Contribution]>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 765d0920-3638-4cd4-91bd-2157c9ef41b0
+
+	measure 'High Color' = IF([High Case Contribution Change]>=0,"#087B70","#A75B49")
+		displayFolder: Studio presentation
+		lineageTag: 423a0bef-3467-4573-938d-952fcfe1b4f2
+
+	column SALE_DATE
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd
+		lineageTag: 8d9bd373-8f0d-4cb7-a400-5a92683f7d00
+		summarizeBy: none
+		sourceColumn: SALE_DATE
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column STORE_KEY
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e4b3ff8b-6a46-4317-b384-c9317bb74167
+		summarizeBy: none
+		sourceColumn: STORE_KEY
+
+	column NET_SALES
+		dataType: decimal
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+		lineageTag: f166e5bf-1e73-4a00-8022-3ad4bbd95326
+		summarizeBy: none
+		sourceColumn: NET_SALES
+
+	column COST_AMOUNT
+		dataType: decimal
+		isHidden
+		formatString: $#,0.00;($#,0.00);$0.00
+		lineageTag: 32d0cd03-dbf1-4f8b-8bf4-4988d845168b
+		summarizeBy: none
+		sourceColumn: COST_AMOUNT
+
+	column QUANTITY
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 3666c565-98c5-4cc7-812a-b661ca96025a
+		summarizeBy: none
+		sourceColumn: QUANTITY
+
+	column LINE_COUNT
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 5445e0a3-105e-4acc-97c4-63d83e6050b1
+		summarizeBy: none
+		sourceColumn: LINE_COUNT
+
+	partition ScenarioMonthly = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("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", BinaryEncoding.Base64), Compression.Deflate)), {"SALE_DATE", "STORE_KEY", "NET_SALES", "COST_AMOUNT", "QUANTITY", "LINE_COUNT"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"SALE_DATE", type date}, {"STORE_KEY", Int64.Type}, {"NET_SALES", Currency.Type}, {"COST_AMOUNT", Currency.Type}, {"QUANTITY", Int64.Type}, {"LINE_COUNT", Int64.Type}}, "en-US")
+				in
+				    Typed

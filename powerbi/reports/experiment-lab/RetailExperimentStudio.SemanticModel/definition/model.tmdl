@@ -1,0 +1,43 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DimStore
+ref table DimDate
+ref table ScenarioMonthly
+ref table ParamWeeks
+ref table ParamExposure
+ref table ParamPrice
+ref table ParamLift
+ref table ParamSubstitution
+ref table ParamUnitCost
+ref table ParamVariableCost
+ref table ParamFixedCost
+ref table AxisLift
+ref table AxisPrice
+ref table Drivers
+ref table ParamAWeeks
+ref table ParamAExposure
+ref table ParamAPrice
+ref table ParamALift
+ref table ParamASubstitution
+ref table ParamAUnitCost
+ref table ParamAVariableCost
+ref table ParamAFixedCost
+ref table ParamBWeeks
+ref table ParamBExposure
+ref table ParamBPrice
+ref table ParamBLift
+ref table ParamBSubstitution
+ref table ParamBUnitCost
+ref table ParamBVariableCost
+ref table ParamBFixedCost
+ref table RankMetric

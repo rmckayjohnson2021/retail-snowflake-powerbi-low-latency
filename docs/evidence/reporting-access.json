@@ -1,0 +1,14 @@
+{
+  "observed_at_utc": "2026-12-30T17:48:22.657594+00:00",
+  "role": "RETAIL_LAB_REPORTER",
+  "granted_privilege_types": [
+    "SELECT",
+    "USAGE"
+  ],
+  "future_grants_select_only": true,
+  "baseline_rows_read": 1000000,
+  "warehouse_suspended_at_end": true,
+  "monitor_quota_credits": "2.00",
+  "monitor_reported_used_credits": "0.03",
+  "cost_note": "Cumulative monitor values can lag; not a final cost measurement."
+}

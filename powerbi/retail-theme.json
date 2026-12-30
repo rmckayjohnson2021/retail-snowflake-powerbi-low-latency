@@ -1,0 +1,7 @@
+{
+  "name": "Independent Grocery Analytics",
+  "dataColors": ["#116B5B", "#2878A0", "#D8903C", "#535983", "#86B8A1", "#8F5D55"],
+  "background": "#F5F7F6",
+  "foreground": "#203830",
+  "tableAccent": "#116B5B"
+}

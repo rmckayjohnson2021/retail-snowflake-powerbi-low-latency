@@ -1,0 +1,26 @@
+table Drivers
+	lineageTag: 097449d8-0cd9-44a6-b561-ff3f01eabd54
+
+	column STEP
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: c01074ec-9038-4bdd-b2c6-ff68541ee0fd
+		summarizeBy: none
+		sourceColumn: STEP
+
+	column DRIVER
+		dataType: string
+		lineageTag: 031f2653-334c-4850-8269-3332e49a024b
+		summarizeBy: none
+		sourceColumn: DRIVER
+		sortByColumn: STEP
+
+	partition Drivers = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlTSUQrLzynNTVWK1YlWMgJyA4oykyE8YyAvNC+zRCE5v7gELGICUp5YlJmYlJOqUJJajCRlCpRyy6xITUEWjwUA", BinaryEncoding.Base64), Compression.Deflate)), {"STEP", "DRIVER"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"STEP", Int64.Type}, {"DRIVER", type text}}, "en-US")
+				in
+				    Typed

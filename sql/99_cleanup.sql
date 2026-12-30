@@ -1,0 +1,5 @@
+-- MANUAL ONLY. Review the names and confirm these are your lab objects.
+-- Uncomment only after saving evidence and confirming you want deletion.
+-- ALTER WAREHOUSE RETAIL_LAB_WH SUSPEND;
+-- DROP DATABASE RETAIL_ANALYTICS_LAB;
+-- DROP WAREHOUSE RETAIL_LAB_WH;

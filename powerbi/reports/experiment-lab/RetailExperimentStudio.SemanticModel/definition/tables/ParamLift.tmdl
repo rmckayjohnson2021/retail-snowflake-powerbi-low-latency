@@ -1,0 +1,25 @@
+table ParamLift
+	lineageTag: 2a97339d-2250-4ad2-a0b8-e236a92a8da0
+
+	column VALUE
+		dataType: int64
+		formatString: 0"%"
+		lineageTag: 2472f812-5d6b-45a8-b0e8-c083c065d5bd
+		summarizeBy: none
+		sourceColumn: VALUE
+
+	column LABEL
+		dataType: string
+		lineageTag: 31a6ad25-822e-4e9f-9089-d309fb3f2d53
+		summarizeBy: none
+		sourceColumn: LABEL
+		sortByColumn: VALUE
+
+	partition ParamLift = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("PdJbasNQEIPhvQT6lkI9GueylpD9byP9VakvBhlzzjcav16X7/m5XHl+Xd7X33g8icez8eH4aLw73htvjrfG0/FsXMdtlKMax3EaD8ej0aqjKqNqMqkig+oxpxpjajGlEkPqMONf4Vv/AoLcz+u85fN8zTE5heNzOtfmVjjRwIwSfvSMlak8cOd1Ge3CRbUnl9gOXXD7dfnt3ovpXry07swL7T697O7aP0L/g0EwndlDRzAIJoJBMBEMgolgEEwEg2AiGAQTwSCYCIRAEQiBIhACtXcXH4EQKAIhUARCoAiEQBEIgSIQAkWwCDaCRbARLIKNYBFsd+/lR7AINoJFsBEsgo1gEWwEi2AjOBGcCN4f", BinaryEncoding.Base64), Compression.Deflate)), {"VALUE", "LABEL"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"VALUE", Int64.Type}, {"LABEL", type text}}, "en-US")
+				in
+				    Typed

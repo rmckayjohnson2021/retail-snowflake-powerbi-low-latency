@@ -1,0 +1,25 @@
+table ParamBWeeks
+	lineageTag: 540bd6a1-f32c-4701-adae-18d573af6212
+
+	column VALUE
+		dataType: int64
+		formatString: #,0
+		lineageTag: c387e32c-c309-4ca5-bb10-63bf884c7102
+		summarizeBy: none
+		sourceColumn: VALUE
+
+	column LABEL
+		dataType: string
+		lineageTag: bf4e74b5-9787-4b7c-8efe-0621532f1def
+		summarizeBy: none
+		sourceColumn: LABEL
+		sortByColumn: VALUE
+
+	partition ParamBWeeks = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("Tc4rEsAgEATRq6RWI1j+nGULiUJG5PoMiNTI16rNRMWJPt+c65XhTAIcyBGO5AQncoYzucCFXOFKbnAjd7iT1Z8hz+Uu8qOeSf0vxwY=", BinaryEncoding.Base64), Compression.Deflate)), {"VALUE", "LABEL"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"VALUE", Int64.Type}, {"LABEL", type text}}, "en-US")
+				in
+				    Typed

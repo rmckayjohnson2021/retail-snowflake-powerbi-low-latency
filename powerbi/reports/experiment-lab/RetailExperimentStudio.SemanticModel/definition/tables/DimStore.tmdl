@@ -1,0 +1,37 @@
+table DimStore
+	lineageTag: e0a27c72-bf42-40d5-8cca-384a06275bd6
+
+	column STORE_KEY
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 3b03e6d2-64d7-4bc2-b7f8-864288f66c57
+		summarizeBy: none
+		sourceColumn: STORE_KEY
+
+	column STORE_NAME
+		dataType: string
+		lineageTag: bfc86673-5803-4e75-ae5e-84b5b7d7ae76
+		summarizeBy: none
+		sourceColumn: STORE_NAME
+
+	column REGION
+		dataType: string
+		lineageTag: 7f32566c-fffa-4278-bc29-df4c1a79ef46
+		summarizeBy: none
+		sourceColumn: REGION
+
+	column STORE_FORMAT
+		dataType: string
+		lineageTag: 366dca2e-a5ec-4fb6-8661-cfd6bcd412cc
+		summarizeBy: none
+		sourceColumn: STORE_FORMAT
+
+	partition DimStore = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("hdi9jlMxEIbhW0GptzjjsT12jWi3oaCItgjiiEX8BB3C/aMYUF4pOZ87azUSkzx6xe4cjwc7PB3eX87b+mZZru93p1+X649+/1y376ft63o5vDwdDwlj1/fzebu8PphzzF3fb9cfl+307cFkxuT1/WF9+A8XjJXbfs/rl8+vH8/b6/n8acxVzFWxYGAu5IINk21/wY6xvv8F2nKbG+//C959EgPJeO+vaGAZ750dDSzjvbckUMZ771s0sIz3bcf7zwOa8d5bEjTjvbckYMZ7d0nQjPf+F5mgM97/drz7MAk4SfUCmaSCSaBJupgEnSSSScBJqpkEmaSiSaBJupoEnSSyScBJohuHjMtuHDSuu3HouOjGgeOiG4eMq24cND7pxqHjohsHjotuHDKuunHQuO4mQyerbjJwsugmQyarbjJo8uR/Guhk0U0GTlbdZMhk1U0GTdbdZOhk0U0GThbdFMgU2U0BTdHdFOgU0U0BThHdFMgU1U0BTZl0U6BTRDcFOEV0UyBTVDcFNEV3U6FTVTcVOFV0UyFTVTcVNFV3U6FTRTcVOFX+jgaZqrqpoKm6mwqdKrqpwKmim4BMyG4CNKG7CeiE6CaAE6KbgEyobgI0MekmoBOimwBOiG4CMqG6CdCE7qZBp6luGnCa6KZBpqluGmia7qZBp4luGnCa6qZBpqluGmja5K8b6DTRTQNOE910yHTZTQdN19106HTRTQdOF910yHTVTQdNn3TTodNFNx04XXTTIdNVNx00XXdjy43n73svHFsMk6b+oE0YVOnY4pj0yaIZsyIeWwoGVT22VExWuWhgMiaLNsw2tWjHoLoQ4ERgsxMBkGY3AhwJTB4JcCUweSXAmcD0mQB3ApveCXAoMHkowKXA5KUApwLTpwLcCmxyKzAcC2z/WPDyBw==", BinaryEncoding.Base64), Compression.Deflate)), {"STORE_KEY", "STORE_NAME", "REGION", "STORE_FORMAT"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"STORE_KEY", Int64.Type}, {"STORE_NAME", type text}, {"REGION", type text}, {"STORE_FORMAT", type text}}, "en-US")
+				in
+				    Typed

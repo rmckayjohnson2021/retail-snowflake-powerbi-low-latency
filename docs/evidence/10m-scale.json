@@ -1,0 +1,127 @@
+{
+  "observed_at_utc": "2026-12-30T20:17:59.060400+00:00",
+  "synthetic": true,
+  "requested_rows": 10000000,
+  "actual_rows": 10000000,
+  "baskets": 2000000,
+  "net_sales": "265337159.70",
+  "cost_amount": "184974911.56",
+  "units": 17499212,
+  "aggregate_rows": 1376154,
+  "detail_to_aggregate_row_ratio": 7.267,
+  "build_and_validation_client_seconds": 24.092,
+  "checks": [
+    {
+      "check": "baseline row count",
+      "violations": 0
+    },
+    {
+      "check": "unique line IDs",
+      "violations": 0
+    },
+    {
+      "check": "date dimension count",
+      "violations": 0
+    },
+    {
+      "check": "store dimension count",
+      "violations": 0
+    },
+    {
+      "check": "department dimension count",
+      "violations": 0
+    },
+    {
+      "check": "product dimension count",
+      "violations": 0
+    },
+    {
+      "check": "missing or inconsistent foreign keys",
+      "violations": 0
+    },
+    {
+      "check": "financial calculations",
+      "violations": 0
+    },
+    {
+      "check": "basket consistency",
+      "violations": 0
+    },
+    {
+      "check": "baseline row count",
+      "violations": 0
+    },
+    {
+      "check": "ordered row count",
+      "violations": 0
+    },
+    {
+      "check": "unique line IDs",
+      "violations": 0
+    },
+    {
+      "check": "missing foreign keys",
+      "violations": 0
+    },
+    {
+      "check": "invalid amounts",
+      "violations": 0
+    },
+    {
+      "check": "aggregate row uniqueness",
+      "violations": 0
+    },
+    {
+      "check": "aggregate row coverage",
+      "violations": 0
+    },
+    {
+      "check": "rollup reconciliation",
+      "violations": 0
+    },
+    {
+      "check": "Complete baseline and ordered-detail row fingerprints match",
+      "violations": 0
+    }
+  ],
+  "passed": true,
+  "preserved_one_million_source_unchanged": true,
+  "warehouse_size": "X-Small",
+  "warehouse_generation": "1",
+  "monitor_before": {
+    "credit_quota": "2.00",
+    "used_credits": "0.13",
+    "remaining_credits": "1.87",
+    "frequency": "NEVER"
+  },
+  "monitor_after": {
+    "credit_quota": "2.00",
+    "used_credits": "0.15",
+    "remaining_credits": "1.85",
+    "frequency": "NEVER"
+  },
+  "dataset": "Separate SCALE_10M synthetic SQL dataset; ANALYTICS remains at one million rows",
+  "report_04_source": "Unchanged embedded snapshot: 2,880 monthly store aggregates from the original one-million-row source",
+  "initial_suspension_poll_confirmed": false,
+  "followup_metadata_verification": {
+    "warehouse_state": "SUSPENDED",
+    "monitor": {
+      "credit_quota": "2.00",
+      "used_credits": "0.15",
+      "remaining_credits": "1.85",
+      "frequency": "NEVER",
+      "notify_at": "80%",
+      "suspend_at": "90%",
+      "suspend_immediately_at": "100%"
+    },
+    "expected_monitor_assigned": true
+  },
+  "suspension_note": "The first immediate poll did not confirm asynchronous suspension. A later metadata-only check confirmed SUSPENDED. The runner now polls for completion.",
+  "cost_note": "Monitor readings may lag; differences are not final billed workload costs. No quota, warehouse size, or serverless feature was changed.",
+  "limitations": [
+    "Monitor readings are cumulative and may lag; they are not final workload bills.",
+    "Storage and other services are outside this warehouse monitor.",
+    "Build duration is an operational observation, not a matched speed comparison.",
+    "No native Power BI performance, freshness, or aggregation-routing result is established."
+  ]
+}

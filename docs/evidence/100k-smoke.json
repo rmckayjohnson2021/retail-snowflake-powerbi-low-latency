@@ -1,0 +1,59 @@
+{
+  "observed_at_utc": "2026-12-30T17:45:58.833536+00:00",
+  "kind": "live baseline smoke test, not an optimization benchmark",
+  "snowflake_version": "10.44.109",
+  "region": "AWS_US_EAST_2",
+  "warehouse_size": "X-Small",
+  "warehouse_generation": "1",
+  "warehouse_suspended_at_end": true,
+  "requested_rows": 100000,
+  "actual_rows": 100000,
+  "baskets": 20000,
+  "net_sales": "2658989.87",
+  "cost_amount": "1854255.14",
+  "units": 175539,
+  "first_build_and_validation_client_seconds": 6.575,
+  "rebuild_summary_and_hash_agg_match": true,
+  "checks": [
+    {
+      "check": "baseline row count",
+      "violations": 0
+    },
+    {
+      "check": "unique line IDs",
+      "violations": 0
+    },
+    {
+      "check": "date dimension count",
+      "violations": 0
+    },
+    {
+      "check": "store dimension count",
+      "violations": 0
+    },
+    {
+      "check": "department dimension count",
+      "violations": 0
+    },
+    {
+      "check": "product dimension count",
+      "violations": 0
+    },
+    {
+      "check": "missing or inconsistent foreign keys",
+      "violations": 0
+    },
+    {
+      "check": "financial calculations",
+      "violations": 0
+    },
+    {
+      "check": "basket consistency",
+      "violations": 0
+    }
+  ],
+  "monitor_quota_credits": "2.00",
+  "monitor_reported_used_credits": "0.02",
+  "cost_note": "Monitor reporting may lag; this is not a final metered cost. Storage and serverless are outside the warehouse monitor scope.",
+  "optimized_tables_created": false
+}

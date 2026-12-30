@@ -1,0 +1,1095 @@
+{
+  "run_at": "2026-12-30T20:19:01.676483+00:00",
+  "snowflake_version": "10.44.109",
+  "warehouse_size": "X-Small",
+  "detail_rows": 10000000,
+  "aggregate_rows": 1376154,
+  "repetitions": 10,
+  "mode": "warm warehouse; persisted result cache disabled",
+  "history_rows": 0,
+  "all_results_match": true,
+  "summary": [
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetitions": 10,
+      "client_p50_ms": 168.43,
+      "client_p95_ms": 257.29,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetitions": 10,
+      "client_p50_ms": 145.29,
+      "client_p95_ms": 312.24,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetitions": 10,
+      "client_p50_ms": 120.16,
+      "client_p95_ms": 658.81,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetitions": 10,
+      "client_p50_ms": 208.3,
+      "client_p95_ms": 297.93,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetitions": 10,
+      "client_p50_ms": 224.35,
+      "client_p95_ms": 1451.05,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetitions": 10,
+      "client_p50_ms": 222.28,
+      "client_p95_ms": 778.45,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetitions": 10,
+      "client_p50_ms": 278.26,
+      "client_p95_ms": 705.9,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetitions": 10,
+      "client_p50_ms": 352.23,
+      "client_p95_ms": 411.94,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetitions": 10,
+      "client_p50_ms": 189.74,
+      "client_p95_ms": 500.06,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetitions": 10,
+      "client_p50_ms": 301.71,
+      "client_p95_ms": 665.84,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetitions": 10,
+      "client_p50_ms": 207.58,
+      "client_p95_ms": 483.97,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetitions": 10,
+      "client_p50_ms": 143.53,
+      "client_p95_ms": 482.17,
+      "server_p50_ms": null,
+      "bytes_scanned_p50": null
+    }
+  ],
+  "measured_queries": 120,
+  "unmeasured_warmup_queries": 12,
+  "timing_scope": "Python perf_counter around execute plus fetchall; excludes result hashing",
+  "order": "Warm every workload/variant once, then rotate variant order by repetition",
+  "tail_estimator": "Nearest-rank p95; with ten repetitions this is the maximum sample",
+  "telemetry_note": "No server-history rows were captured: the collector requested partition/cache fields absent from INFORMATION_SCHEMA.QUERY_HISTORY_BY_SESSION. Those measurements remain null. The collector is corrected for future runs; this benchmark was not rerun.",
+  "limitations": [
+    "Warm warehouse only; persisted result reuse disabled, warehouse data cache still possible.",
+    "Exploratory single-client SQL run; no cold-start, concurrency, Power BI rendering, refresh, or end-to-end freshness measurements.",
+    "Ten samples per cell are insufficient for a stable tail estimate.",
+    "No scanned-byte, pruning, cache-hit, server-duration, or final cost advantage can be concluded."
+  ],
+  "samples": [
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 1,
+      "client_ms": 226.31,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 1,
+      "client_ms": 118.81,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 1,
+      "client_ms": 189.63,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 1,
+      "client_ms": 200.52,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 1,
+      "client_ms": 1451.05,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 1,
+      "client_ms": 409.62,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 1,
+      "client_ms": 336.23,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 1,
+      "client_ms": 411.94,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 1,
+      "client_ms": 500.06,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 1,
+      "client_ms": 644.92,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 1,
+      "client_ms": 483.97,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 1,
+      "client_ms": 144.35,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 2,
+      "client_ms": 120.36,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 2,
+      "client_ms": 119.51,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 2,
+      "client_ms": 163.18,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 2,
+      "client_ms": 263.09,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 2,
+      "client_ms": 230.33,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 2,
+      "client_ms": 203.55,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 2,
+      "client_ms": 328.0,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 2,
+      "client_ms": 191.18,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 2,
+      "client_ms": 264.03,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 2,
+      "client_ms": 213.89,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 2,
+      "client_ms": 124.98,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 2,
+      "client_ms": 308.93,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 3,
+      "client_ms": 105.21,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 3,
+      "client_ms": 257.29,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 3,
+      "client_ms": 206.53,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 3,
+      "client_ms": 133.6,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 3,
+      "client_ms": 248.23,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 3,
+      "client_ms": 192.82,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 3,
+      "client_ms": 182.24,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 3,
+      "client_ms": 261.03,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 3,
+      "client_ms": 338.01,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 3,
+      "client_ms": 132.53,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 3,
+      "client_ms": 270.05,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 3,
+      "client_ms": 204.06,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 4,
+      "client_ms": 161.3,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 4,
+      "client_ms": 160.05,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 4,
+      "client_ms": 108.75,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 4,
+      "client_ms": 226.0,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 4,
+      "client_ms": 284.93,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 4,
+      "client_ms": 778.45,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 4,
+      "client_ms": 280.13,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 4,
+      "client_ms": 335.38,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 4,
+      "client_ms": 178.01,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 4,
+      "client_ms": 316.36,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 4,
+      "client_ms": 214.62,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 4,
+      "client_ms": 130.48,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 5,
+      "client_ms": 115.78,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 5,
+      "client_ms": 109.19,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 5,
+      "client_ms": 217.95,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 5,
+      "client_ms": 245.8,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 5,
+      "client_ms": 151.53,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 5,
+      "client_ms": 249.68,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 5,
+      "client_ms": 365.27,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 5,
+      "client_ms": 171.16,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 5,
+      "client_ms": 302.14,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 5,
+      "client_ms": 207.12,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 5,
+      "client_ms": 143.85,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 5,
+      "client_ms": 262.61,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 6,
+      "client_ms": 516.99,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 6,
+      "client_ms": 160.27,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 6,
+      "client_ms": 152.33,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 6,
+      "client_ms": 186.17,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 6,
+      "client_ms": 196.46,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 6,
+      "client_ms": 192.34,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 6,
+      "client_ms": 192.25,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 6,
+      "client_ms": 276.94,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 6,
+      "client_ms": 327.48,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 6,
+      "client_ms": 120.22,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 6,
+      "client_ms": 294.48,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 6,
+      "client_ms": 200.1,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 7,
+      "client_ms": 173.67,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 7,
+      "client_ms": 312.24,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 7,
+      "client_ms": 658.81,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 7,
+      "client_ms": 210.78,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 7,
+      "client_ms": 700.79,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 7,
+      "client_ms": 214.22,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 7,
+      "client_ms": 279.59,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 7,
+      "client_ms": 342.51,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 7,
+      "client_ms": 206.84,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 7,
+      "client_ms": 665.84,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 7,
+      "client_ms": 198.94,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 7,
+      "client_ms": 147.83,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 8,
+      "client_ms": 137.66,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 8,
+      "client_ms": 151.93,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 8,
+      "client_ms": 156.31,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 8,
+      "client_ms": 202.9,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 8,
+      "client_ms": 713.74,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 8,
+      "client_ms": 204.66,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 8,
+      "client_ms": 361.94,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 8,
+      "client_ms": 157.61,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 8,
+      "client_ms": 705.9,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 8,
+      "client_ms": 213.96,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 8,
+      "client_ms": 482.17,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 8,
+      "client_ms": 279.72,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 9,
+      "client_ms": 120.81,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 9,
+      "client_ms": 150.89,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 9,
+      "client_ms": 154.89,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 9,
+      "client_ms": 234.94,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 9,
+      "client_ms": 297.93,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 9,
+      "client_ms": 191.79,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 9,
+      "client_ms": 222.89,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 9,
+      "client_ms": 269.6,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 9,
+      "client_ms": 364.43,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 9,
+      "client_ms": 173.1,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 9,
+      "client_ms": 274.39,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 9,
+      "client_ms": 208.04,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "week_store",
+      "variant": "baseline",
+      "repetition": 10,
+      "client_ms": 234.4,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "ordered",
+      "repetition": 10,
+      "client_ms": 138.25,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "week_store",
+      "variant": "aggregate",
+      "repetition": 10,
+      "client_ms": 118.05,
+      "result_rows": 168,
+      "result_sha256": "b680ff5c4d6cc4ebbb0932fb29727873295075ed50842158c1671fcfbf681c5a"
+    },
+    {
+      "workload": "month_department",
+      "variant": "baseline",
+      "repetition": 10,
+      "client_ms": 205.81,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "ordered",
+      "repetition": 10,
+      "client_ms": 202.75,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "month_department",
+      "variant": "aggregate",
+      "repetition": 10,
+      "client_ms": 153.31,
+      "result_rows": 16,
+      "result_sha256": "ccbff7d4940f0a12d82f36ec3a90b771f7376b8f7a1c667a9aedadafcd0039df"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "baseline",
+      "repetition": 10,
+      "client_ms": 258.79,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "ordered",
+      "repetition": 10,
+      "client_ms": 385.77,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "quarter_region",
+      "variant": "aggregate",
+      "repetition": 10,
+      "client_ms": 188.29,
+      "result_rows": 12,
+      "result_sha256": "20f7610df9cbc57f8ed8cb156fd644c0391e11228d2e3e7f26efd212574ff7ad"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "baseline",
+      "repetition": 10,
+      "client_ms": 321.73,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "ordered",
+      "repetition": 10,
+      "client_ms": 204.13,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    },
+    {
+      "workload": "year_over_year",
+      "variant": "aggregate",
+      "repetition": 10,
+      "client_ms": 143.21,
+      "result_rows": 32,
+      "result_sha256": "c12fe315ef13a5b74d4dc4468525d0839abb45122773ed3230e094f87ec6e0b7"
+    }
+  ]
+}

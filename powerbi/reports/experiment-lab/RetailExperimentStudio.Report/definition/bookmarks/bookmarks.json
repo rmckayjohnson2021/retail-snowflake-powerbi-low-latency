@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "Presetpromotion"
+    },
+    {
+      "name": "Presetbasket"
+    },
+    {
+      "name": "Presetsupplier"
+    },
+    {
+      "name": "Presetpricing"
+    },
+    {
+      "name": "ResetAssumptions"
+    },
+    {
+      "name": "ApplyCell00"
+    },
+    {
+      "name": "ApplyCell01"
+    },
+    {
+      "name": "ApplyCell02"
+    },
+    {
+      "name": "ApplyCell03"
+    },
+    {
+      "name": "ApplyCell04"
+    },
+    {
+      "name": "ApplyCell05"
+    },
+    {
+      "name": "ApplyCell06"
+    },
+    {
+      "name": "ApplyCell07"
+    },
+    {
+      "name": "ApplyCell10"
+    },
+    {
+      "name": "ApplyCell11"
+    },
+    {
+      "name": "ApplyCell12"
+    },
+    {
+      "name": "ApplyCell13"
+    },
+    {
+      "name": "ApplyCell14"
+    },
+    {
+      "name": "ApplyCell15"
+    },
+    {
+      "name": "ApplyCell16"
+    },
+    {
+      "name": "ApplyCell17"
+    },
+    {
+      "name": "ApplyCell20"
+    },
+    {
+      "name": "ApplyCell21"
+    },
+    {
+      "name": "ApplyCell22"
+    },
+    {
+      "name": "ApplyCell23"
+    },
+    {
+      "name": "ApplyCell24"
+    },
+    {
+      "name": "ApplyCell25"
+    },
+    {
+      "name": "ApplyCell26"
+    },
+    {
+      "name": "ApplyCell27"
+    },
+    {
+      "name": "ApplyCell30"
+    },
+    {
+      "name": "ApplyCell31"
+    },
+    {
+      "name": "ApplyCell32"
+    },
+    {
+      "name": "ApplyCell33"
+    },
+    {
+      "name": "ApplyCell34"
+    },
+    {
+      "name": "ApplyCell35"
+    },
+    {
+      "name": "ApplyCell36"
+    },
+    {
+      "name": "ApplyCell37"
+    },
+    {
+      "name": "ApplyCell40"
+    },
+    {
+      "name": "ApplyCell41"
+    },
+    {
+      "name": "ApplyCell42"
+    },
+    {
+      "name": "ApplyCell43"
+    },
+    {
+      "name": "ApplyCell44"
+    },
+    {
+      "name": "ApplyCell45"
+    },
+    {
+      "name": "ApplyCell46"
+    },
+    {
+      "name": "ApplyCell47"
+    }
+  ]
+}

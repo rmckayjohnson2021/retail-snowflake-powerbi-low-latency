@@ -1,0 +1,25 @@
+table ParamBPrice
+	lineageTag: 9a61da68-5506-4877-9a77-2f18f9115e45
+
+	column VALUE
+		dataType: decimal
+		formatString: 0.0"%"
+		lineageTag: 1fae3229-668f-403d-a54e-08edd1a45ba9
+		summarizeBy: none
+		sourceColumn: VALUE
+
+	column LABEL
+		dataType: string
+		lineageTag: 566265e4-435f-4323-92a1-15f830ba8a37
+		summarizeBy: none
+		sourceColumn: LABEL
+		sortByColumn: VALUE
+
+	partition ParamBPrice = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("RZLHDcNADAR7EeCfbVyQLtQiuP82bHoDX8JyVml493286vUuxzOuj+PzjMH5vv6D3zVH6JwadHZ6djo7XYPGTstOY6dpUNmp2ansVA0KOyU7hZ3CwUZlu7FR2IwLfJkv8MU4waf5BJ+MA3yYD/DBeIFf5pSqSKVplELlkzrTJmXKJVWmSYq0RypKQxTESIU2CH9FIaAZbq0KwfxcvLYpBPM34ZO7QjD/D373VAhmF1DlEMweoXkoBPMOsKKpEMz7w3qXQjDvHkdjKwTzueHB+p+rzxc=", BinaryEncoding.Base64), Compression.Deflate)), {"VALUE", "LABEL"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"VALUE", Currency.Type}, {"LABEL", type text}}, "en-US")
+				in
+				    Typed

@@ -1,0 +1,405 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 334.1847511806298,
+            "y": -50
+          },
+          "nodeIndex": "ScenarioMonthly",
+          "nodeLineageTag": "e17ac3fa-3a2d-4f2a-ad73-1de2c2f1e3a5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852.36163941535983,
+            "y": 86
+          },
+          "nodeIndex": "AxisLift",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.3616394153598,
+            "y": 86
+          },
+          "nodeIndex": "AxisPrice",
+          "nodeLineageTag": "d322da5d-1d16-46fb-9fe5-a0da8983216c",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.36163941535983,
+            "y": 1.3249926324347143
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "b511a66e-1897-4785-8cba-7b9ec84a9979",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -6.93489082265819
+          },
+          "nodeIndex": "DimStore",
+          "nodeLineageTag": "e0a27c72-bf42-40d5-8cca-384a06275bd6",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420.3616394153598,
+            "y": 86
+          },
+          "nodeIndex": "Drivers",
+          "nodeLineageTag": "097449d8-0cd9-44a6-b561-ff3f01eabd54",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704.3616394153598,
+            "y": 86
+          },
+          "nodeIndex": "ParamAExposure",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988.3616394153598,
+            "y": 86
+          },
+          "nodeIndex": "ParamAFixedCost",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2272.3616394153596,
+            "y": 86
+          },
+          "nodeIndex": "ParamALift",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2556.3616394153596,
+            "y": 86
+          },
+          "nodeIndex": "ParamAPrice",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2840.3616394153596,
+            "y": 86
+          },
+          "nodeIndex": "ParamASubstitution",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3124.3616394153596,
+            "y": 86
+          },
+          "nodeIndex": "ParamAUnitCost",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3408.3616394153596,
+            "y": 86
+          },
+          "nodeIndex": "ParamAVariableCost",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3692.3616394153596,
+            "y": 86
+          },
+          "nodeIndex": "ParamAWeeks",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3976.3616394153596,
+            "y": 86
+          },
+          "nodeIndex": "ParamBExposure",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4260.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamBFixedCost",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4544.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamBLift",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4828.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamBPrice",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5112.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamBSubstitution",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5396.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamBUnitCost",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5680.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamBVariableCost",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5964.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamBWeeks",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6248.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamExposure",
+          "nodeLineageTag": "2009a591-fcb8-47b0-ad9b-58186f269410",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6532.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamFixedCost",
+          "nodeLineageTag": "b1c8d8fa-a6df-4781-8ca0-942807081793",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6816.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamLift",
+          "nodeLineageTag": "2a97339d-2250-4ad2-a0b8-e236a92a8da0",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 7100.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamPrice",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 7384.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamSubstitution",
+          "nodeLineageTag": "ccdd8383-6128-4b55-a7cb-5ee00c572731",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 7668.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamUnitCost",
+          "nodeLineageTag": "40889d3f-b9e7-48f8-b944-d9fd1841243a",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 7952.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamVariableCost",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 8236.36163941536,
+            "y": 86
+          },
+          "nodeIndex": "ParamWeeks",
+          "nodeLineageTag": "c57effb1-8606-4616-9555-bdbcd4627c16",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 8520.36163941536,
+            "y": 98
+          },
+          "nodeIndex": "RankMetric",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

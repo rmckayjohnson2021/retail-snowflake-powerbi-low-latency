@@ -1,0 +1,25 @@
+table AxisLift
+	lineageTag: 639cfbba-29f7-4ff1-9991-fa6f9822f592
+
+	column VALUE
+		dataType: int64
+		isHidden
+		lineageTag: eaaaab11-1caf-46f0-9860-75055d6e57cd
+		summarizeBy: none
+		sourceColumn: VALUE
+
+	column LABEL
+		dataType: string
+		lineageTag: 0a585e06-a75b-4395-a030-5319c1f8244b
+		summarizeBy: none
+		sourceColumn: LABEL
+		sortByColumn: VALUE
+
+	partition AxisLift = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("PdJbasNQEIPhvQT6lkI9GueylpD9byP9VakvBhlzzjcav16X7/m5XHl+Xd7X33g8icez8eH4aLw73htvjrfG0/FsXMdtlKMax3EaD8ej0aqjKqNqMqkig+oxpxpjajGlEkPqMONf4Vv/AoLcz+u85fN8zTE5heNzOtfmVjjRwIwSfvSMlak8cOd1Ge3CRbUnl9gOXXD7dfnt3ovpXry07swL7T697O7aP0L/g0EwndlDRzAIJoJBMBEMgolgEEwEg2AiGAQTwSCYCIRAEQiBIhACtXcXH4EQKAIhUARCoAiEQBEIgSIQAkWwCDaCRbARLIKNYBFsd+/lR7AINoJFsBEsgo1gEWwEi2AjOBGcCN4f", BinaryEncoding.Base64), Compression.Deflate)), {"VALUE", "LABEL"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"VALUE", Int64.Type}, {"LABEL", type text}}, "en-US")
+				in
+				    Typed
