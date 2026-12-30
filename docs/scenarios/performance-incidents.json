@@ -1,5 +1,5 @@
 {
-  "kind": "SIMULATED INCIDENT INPUTS — not measured Power BI or BGC telemetry",
+  "kind": "SIMULATED INCIDENT INPUTS — not measured Power BI or production telemetry",
   "reported_symptom_ms": 1800000,
   "assumptions": [
     "All durations are deliberately chosen teaching inputs, including candidate durations; they are not predictions or targets.",

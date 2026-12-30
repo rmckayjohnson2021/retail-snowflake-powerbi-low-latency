@@ -12,7 +12,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "docs/scenarios/performance-incidents.json"
-LABEL = "SIMULATED — chosen teaching inputs; not measured Power BI or BGC performance"
+LABEL = "SIMULATED — chosen teaching inputs; not measured Power BI or production performance"
 
 
 def timeline(tasks):

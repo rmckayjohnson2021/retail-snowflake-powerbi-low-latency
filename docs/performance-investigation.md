@@ -6,7 +6,7 @@ results. A bigger warehouse, an imported table, or a faster query is a candidate
 intervention; the evidence determines which one addresses the incident.
 
 This is an independent retail-studio exercise inspired by a reported symptom.
-We have no BGC telemetry, source model, capacity configuration, or diagnosis.
+We have no production telemetry, source model, capacity configuration, or diagnosis.
 The studio has **not** been observed taking thirty minutes to open. The existing
 [10M-row SQL experiment](scale-and-low-latency.md) is measured evidence; the
 incident examples below are explicitly simulated.
@@ -248,7 +248,7 @@ Proposed acceptance gates, to agree with the business: first meaningful overview
 within three seconds; fully interactive overview p95 below five seconds; warm
 routine interactions median below one second and p95 below two seconds. Refresh
 and source-to-visible freshness need separately agreed SLAs. These are **targets**,
-not measured studio outcomes or promises for BGC.
+not measured studio outcomes or promises for any retailer.
 
 | Measurement | Current evidence | Next native before/after result |
 |---|---|---|
