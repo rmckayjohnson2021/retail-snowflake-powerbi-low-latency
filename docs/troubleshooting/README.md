@@ -10,6 +10,17 @@ incremental improvements actually tested in the Retail Analytics Studio.
 · [Try the investigation exercise](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/performance/)
 · [Detailed capture runbook](../performance-investigation.md)
 
+**New larger comparison:** the [100M performance walkthrough](../100m-performance-showcase.md)
+records date ordering, monthly source summaries, and an external million-row
+delivery. The broad regional source query improved from 826.5 to 123 ms median;
+the complete chart also retains a workload where ordering was slower.
+
+![Matched Snowflake query medians over 100 million sales lines](../images/performance/100m-sql-comparison.png)
+
+The steps below explain the investigation and earlier connected experiments.
+The small connector capture proves refresh correctness; it is not the scale
+benchmark. Native comparisons for the larger connected page are being validated.
+
 ## 1. Name the thing that's slow
 
 | What the user experiences | Where I start | Why that distinction matters |

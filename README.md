@@ -21,7 +21,7 @@ shows how to check the data, handle updates, and investigate slow reporting.
 
 | Retail dataset | Business scope | Working reports |
 |---|---|---|
-| **10 million** validated synthetic sales lines in Snowflake | **120** fictional stores · **12,000** products | **3** operational reports + **1** Experiment Studio |
+| **100 million** validated baseline sales lines; **101 million** after an external delivery | **120** fictional stores · **12,000** products | **3** operational reports + **1** Experiment Studio |
 
 ## Start with a decision
 
@@ -98,6 +98,23 @@ These are screenshots of saved native Power BI reports.
 
 ## Improve the data flow, one change at a time
 
+The larger source comparison now puts **100 million physical sales lines**
+behind the retail questions. Date ordering reduced a monthly detail scan from
+64 partitions to 4. A monthly store summary answered the broad regional question
+in **123 ms instead of 826.5 ms**: **6.7× faster median Snowflake query duration**,
+with the same financial results.
+
+![Measured source-query comparison over 100 million synthetic sales lines](docs/images/performance/100m-sql-comparison.png)
+
+An external **one-million-row CSV** then grew the current source to **101 million
+lines**. Its incremental summary updated 120 month/store groups and matched a
+complete recomputation. Delivering the same file again loaded **zero extra rows**.
+The [100M performance walkthrough](docs/100m-performance-showcase.md) explains
+each change, its evidence, and where the larger model still needs native Power BI
+measurements. SQL timings above measure source queries, not page rendering.
+
+The earlier experiments show how the approach developed:
+
 | Change | Why it matters | What was verified |
 |---|---|---|
 | **Establish a trustworthy baseline** | Faster reporting is useful when the totals still mean the same thing. | 10M sales lines, financial calculations, relationships, and aggregate reconciliation. |
@@ -118,7 +135,9 @@ next improvement.
 
 The four reports use fixed Import snapshots derived from the original 1M-row
 Snowflake source. Their models, filters, and scenarios run in Power BI Desktop.
-The separate 10M-row dataset supports the scale and SQL tuning experiments.
+Separate 10M and 100M datasets support the SQL tuning experiments; the current
+large source has 101M rows after its external batch. Connected copies of Store
+Operations are being validated separately from the four saved snapshot reports.
 
 A small **connected proof** also ran through Snowflake's actual Power BI
 connector: 100 initial sales lines became 101 active lines with **$6,313 sales**
@@ -150,6 +169,8 @@ python -m unittest discover -s tests -v
 Cloud setup and reproduction are described in the
 [connection guide](docs/snowflake-connection.md) and
 [10M scale guide](docs/scale-and-low-latency.md).
+The [100M comparison](docs/100m-performance-showcase.md) contains the larger
+source results and million-row delivery.
 
 ## Let's talk retail analytics
 

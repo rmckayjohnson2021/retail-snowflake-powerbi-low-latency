@@ -27,6 +27,17 @@ or use of real customer data. Preserve working code and user-authored files.
 
 ## Implementation
 
+### Current owner-authorized showcase
+
+The owner approved 100-million-row generation, model enhancements, and additional
+credits on December 30, 2026. The isolated PERFORMANCE_100M experiment may use
+Gen1 Medium with up to ten additional credits. Its cumulative monitor ceiling is
+twelve credits, preserving prior consumption and the existing stop thresholds.
+This is the approved exception to the earlier X-Small/two-credit baseline.
+Restore X-Small and suspend after source phases; preserve the earlier datasets.
+The website publication and GitHub updates remain owner-authorized. Public
+results must distinguish SQL, ingestion, native queries, and page rendering.
+
 - Audit before changing implementation. Track work in `docs/IMPLEMENTATION_PLAN.md`.
 - Use deterministic generation, explicit financial definitions, decimal-safe
   monetary calculations, referential integrity, and idempotent processing.

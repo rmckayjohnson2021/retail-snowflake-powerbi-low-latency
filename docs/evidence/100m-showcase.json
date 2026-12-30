@@ -1,0 +1,704 @@
+{
+  "observed_at_utc": "2026-12-30T23:36:29.390575+00:00",
+  "synthetic": true,
+  "build": {
+    "steps": [
+      {
+        "step": "Clone DIM_DATE",
+        "client_seconds": 1.002
+      },
+      {
+        "step": "Clone DIM_STORE",
+        "client_seconds": 0.951
+      },
+      {
+        "step": "Clone DIM_DEPARTMENT",
+        "client_seconds": 0.912
+      },
+      {
+        "step": "Clone DIM_PRODUCT",
+        "client_seconds": 0.895
+      },
+      {
+        "step": "Generate 100M physical sales lines",
+        "client_seconds": 9.883
+      },
+      {
+        "step": "Order detail by date and store",
+        "client_seconds": 8.301
+      },
+      {
+        "step": "Build monthly store summary",
+        "client_seconds": 1.677
+      }
+    ],
+    "checks": [
+      {
+        "check": "unique_line_ids",
+        "violations": 0
+      },
+      {
+        "check": "financial_arithmetic",
+        "violations": 0
+      },
+      {
+        "check": "dimension_keys",
+        "violations": 0
+      },
+      {
+        "check": "basket_grain",
+        "violations": 0
+      }
+    ],
+    "sources": {
+      "REPORT_DETAIL": {
+        "rows": 100000000,
+        "NET_SALES": "2653432148.54",
+        "COST_AMOUNT": "1849737172.42",
+        "GROSS_SALES": "2746129318.94",
+        "DISCOUNT_AMOUNT": "92697170.40",
+        "PROMO_NET_SALES": "525234012.48",
+        "QUANTITY": "174994811",
+        "LINE_COUNT": "100000000",
+        "BASKETS": "20000000"
+      },
+      "REPORT_ORDERED": {
+        "rows": 100000000,
+        "NET_SALES": "2653432148.54",
+        "COST_AMOUNT": "1849737172.42",
+        "GROSS_SALES": "2746129318.94",
+        "DISCOUNT_AMOUNT": "92697170.40",
+        "PROMO_NET_SALES": "525234012.48",
+        "QUANTITY": "174994811",
+        "LINE_COUNT": "100000000",
+        "BASKETS": "20000000"
+      },
+      "REPORT_MONTHLY": {
+        "rows": 2880,
+        "NET_SALES": "2653432148.54",
+        "COST_AMOUNT": "1849737172.42",
+        "GROSS_SALES": "2746129318.94",
+        "DISCOUNT_AMOUNT": "92697170.40",
+        "PROMO_NET_SALES": "525234012.48",
+        "QUANTITY": "174994811",
+        "LINE_COUNT": "100000000",
+        "BASKETS": "20000000"
+      }
+    },
+    "complete_row_fingerprints_match": true,
+    "passed": true
+  },
+  "sql_benchmark": {
+    "warehouse_size": "Medium",
+    "warehouse_generation": "Gen1",
+    "persisted_result_reuse": false,
+    "warmup_repetitions": 1,
+    "measured_repetitions": 10,
+    "queries_measured": 120,
+    "result_equivalence": true,
+    "cache_note": "Warehouse data cache allowed; representative operator profiles recorded separately. No concurrent benchmark queries.",
+    "results": [
+      {
+        "workload": "year_region",
+        "source": "REPORT_DETAIL",
+        "repetitions": 10,
+        "client_median_ms": 913.209,
+        "client_p95_ms": 1172.629,
+        "history_observations": 10,
+        "total_elapsed_time_median": 826.5,
+        "bytes_scanned_median": 1387179008.0
+      },
+      {
+        "workload": "year_region",
+        "source": "REPORT_ORDERED",
+        "repetitions": 10,
+        "client_median_ms": 802.73,
+        "client_p95_ms": 863.983,
+        "history_observations": 10,
+        "total_elapsed_time_median": 716.5,
+        "bytes_scanned_median": 1608873984.0
+      },
+      {
+        "workload": "year_region",
+        "source": "REPORT_MONTHLY",
+        "repetitions": 10,
+        "client_median_ms": 210.539,
+        "client_p95_ms": 1212.138,
+        "history_observations": 10,
+        "total_elapsed_time_median": 123.0,
+        "bytes_scanned_median": 112640.0
+      },
+      {
+        "workload": "quarter_store",
+        "source": "REPORT_DETAIL",
+        "repetitions": 10,
+        "client_median_ms": 434.305,
+        "client_p95_ms": 510.668,
+        "history_observations": 10,
+        "total_elapsed_time_median": 343.5,
+        "bytes_scanned_median": 1387179008.0
+      },
+      {
+        "workload": "quarter_store",
+        "source": "REPORT_ORDERED",
+        "repetitions": 10,
+        "client_median_ms": 329.049,
+        "client_p95_ms": 783.955,
+        "history_observations": 10,
+        "total_elapsed_time_median": 241.5,
+        "bytes_scanned_median": 864007168.0
+      },
+      {
+        "workload": "quarter_store",
+        "source": "REPORT_MONTHLY",
+        "repetitions": 10,
+        "client_median_ms": 175.866,
+        "client_p95_ms": 483.113,
+        "history_observations": 10,
+        "total_elapsed_time_median": 78.5,
+        "bytes_scanned_median": 15872.0
+      },
+      {
+        "workload": "month_region",
+        "source": "REPORT_DETAIL",
+        "repetitions": 10,
+        "client_median_ms": 376.741,
+        "client_p95_ms": 713.312,
+        "history_observations": 10,
+        "total_elapsed_time_median": 260.5,
+        "bytes_scanned_median": 1387179008.0
+      },
+      {
+        "workload": "month_region",
+        "source": "REPORT_ORDERED",
+        "repetitions": 10,
+        "client_median_ms": 415.511,
+        "client_p95_ms": 842.168,
+        "history_observations": 10,
+        "total_elapsed_time_median": 328.0,
+        "bytes_scanned_median": 102837248.0
+      },
+      {
+        "workload": "month_region",
+        "source": "REPORT_MONTHLY",
+        "repetitions": 10,
+        "client_median_ms": 170.562,
+        "client_p95_ms": 422.33,
+        "history_observations": 10,
+        "total_elapsed_time_median": 91.5,
+        "bytes_scanned_median": 9216.0
+      },
+      {
+        "workload": "month_store",
+        "source": "REPORT_DETAIL",
+        "repetitions": 10,
+        "client_median_ms": 372.223,
+        "client_p95_ms": 777.448,
+        "history_observations": 10,
+        "total_elapsed_time_median": 275.5,
+        "bytes_scanned_median": 1387179008.0
+      },
+      {
+        "workload": "month_store",
+        "source": "REPORT_ORDERED",
+        "repetitions": 10,
+        "client_median_ms": 299.57,
+        "client_p95_ms": 423.69,
+        "history_observations": 10,
+        "total_elapsed_time_median": 217.5,
+        "bytes_scanned_median": 102837248.0
+      },
+      {
+        "workload": "month_store",
+        "source": "REPORT_MONTHLY",
+        "repetitions": 10,
+        "client_median_ms": 180.84,
+        "client_p95_ms": 1105.798,
+        "history_observations": 10,
+        "total_elapsed_time_median": 92.5,
+        "bytes_scanned_median": 9216.0
+      }
+    ]
+  },
+  "representative_profiles": [
+    {
+      "workload": "year_region",
+      "source": "REPORT_DETAIL",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "FACT_SALES_BASELINE",
+          "output_rows": 100000000,
+          "pruning": {
+            "partitions_scanned": 64,
+            "partitions_total": 64
+          },
+          "io": {
+            "bytes_scanned": 1126147072,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "year_region",
+      "source": "REPORT_ORDERED",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "FACT_SALES_ORDERED",
+          "output_rows": 100000000,
+          "pruning": {
+            "partitions_scanned": 64,
+            "partitions_total": 64
+          },
+          "io": {
+            "bytes_scanned": 1209626624,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "year_region",
+      "source": "REPORT_MONTHLY",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "STORE_MONTHLY",
+          "output_rows": 2880,
+          "pruning": {
+            "partitions_scanned": 32,
+            "partitions_total": 32
+          },
+          "io": {
+            "bytes_scanned": 110592,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "quarter_store",
+      "source": "REPORT_DETAIL",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "FACT_SALES_BASELINE",
+          "output_rows": 12594600,
+          "pruning": {
+            "partitions_scanned": 64,
+            "partitions_total": 64
+          },
+          "io": {
+            "bytes_scanned": 1126392832,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "quarter_store",
+      "source": "REPORT_ORDERED",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "FACT_SALES_ORDERED",
+          "output_rows": 12594600,
+          "pruning": {
+            "partitions_scanned": 9,
+            "partitions_total": 64
+          },
+          "io": {
+            "bytes_scanned": 157513728,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "quarter_store",
+      "source": "REPORT_MONTHLY",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "STORE_MONTHLY",
+          "output_rows": 360,
+          "pruning": {
+            "partitions_scanned": 4,
+            "partitions_total": 32
+          },
+          "io": {
+            "bytes_scanned": 13824,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "month_region",
+      "source": "REPORT_DETAIL",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "FACT_SALES_BASELINE",
+          "output_rows": 4105110,
+          "pruning": {
+            "partitions_scanned": 64,
+            "partitions_total": 64
+          },
+          "io": {
+            "bytes_scanned": 1126392832,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "month_region",
+      "source": "REPORT_ORDERED",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "FACT_SALES_ORDERED",
+          "output_rows": 4105110,
+          "pruning": {
+            "partitions_scanned": 4,
+            "partitions_total": 64
+          },
+          "io": {
+            "bytes_scanned": 55971840,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "month_region",
+      "source": "REPORT_MONTHLY",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "STORE_MONTHLY",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 2,
+            "partitions_total": 32
+          },
+          "io": {
+            "bytes_scanned": 7168,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "DIM_STORE",
+          "output_rows": 120,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "month_store",
+      "source": "REPORT_DETAIL",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 24,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "FACT_SALES_BASELINE",
+          "output_rows": 2133945,
+          "pruning": {
+            "partitions_scanned": 64,
+            "partitions_total": 64
+          },
+          "io": {
+            "bytes_scanned": 1126392832,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "month_store",
+      "source": "REPORT_ORDERED",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "DIM_STORE",
+          "output_rows": 24,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "FACT_SALES_ORDERED",
+          "output_rows": 2133945,
+          "pruning": {
+            "partitions_scanned": 4,
+            "partitions_total": 64
+          },
+          "io": {
+            "bytes_scanned": 55971840,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    },
+    {
+      "workload": "month_store",
+      "source": "REPORT_MONTHLY",
+      "repetition": 0,
+      "profile_available": true,
+      "table_scans": [
+        {
+          "table": "STORE_MONTHLY",
+          "output_rows": 24,
+          "pruning": {
+            "partitions_scanned": 2,
+            "partitions_total": 32
+          },
+          "io": {
+            "bytes_scanned": 7168,
+            "percentage_scanned_from_cache": 1
+          }
+        },
+        {
+          "table": "DIM_STORE",
+          "output_rows": 24,
+          "pruning": {
+            "partitions_scanned": 1,
+            "partitions_total": 1
+          },
+          "io": {
+            "bytes_scanned": 2048,
+            "percentage_scanned_from_cache": 1
+          }
+        }
+      ]
+    }
+  ],
+  "external_delivery": {
+    "observed_at_utc": "2026-12-30T23:37:53.178358+00:00",
+    "external_batch": {
+      "rows": 1000000,
+      "bytes": 75499825,
+      "sha256": "1a99a999258f3fcdc9384c61877ae8631b073073f6f7d4310acd7a0dd7be5407",
+      "totals": {
+        "NET_SALES": "37739369.76",
+        "COST_AMOUNT": "26561092.80",
+        "GROSS_SALES": "39397997.25",
+        "DISCOUNT_AMOUNT": "1658627.49",
+        "PROMO_NET_SALES": "9398346.99",
+        "QUANTITY": "2500000",
+        "LINE_COUNT": "1000000",
+        "BASKETS": "200000"
+      }
+    },
+    "landing_reconciled": true,
+    "before": {
+      "rows": 100000000,
+      "NET_SALES": "2653432148.54",
+      "COST_AMOUNT": "1849737172.42",
+      "GROSS_SALES": "2746129318.94",
+      "DISCOUNT_AMOUNT": "92697170.40",
+      "PROMO_NET_SALES": "525234012.48",
+      "QUANTITY": "174994811",
+      "LINE_COUNT": "100000000",
+      "BASKETS": "20000000"
+    },
+    "affected_month_store_groups": 120,
+    "all_summary_rows_reconciled": true,
+    "after": {
+      "rows": 101000000,
+      "NET_SALES": "2691171518.30",
+      "COST_AMOUNT": "1876298265.22",
+      "GROSS_SALES": "2785527316.19",
+      "DISCOUNT_AMOUNT": "94355797.89",
+      "PROMO_NET_SALES": "534632359.47",
+      "QUANTITY": "177494811",
+      "LINE_COUNT": "101000000",
+      "BASKETS": "20200000"
+    },
+    "replay_skipped_by_ledger": true,
+    "replay_complete_fingerprints_unchanged": true,
+    "passed": true,
+    "upload": {
+      "client_ms": 3060.764
+    },
+    "copy": {
+      "client_ms": 4704.362,
+      "rows_loaded": 1000000
+    },
+    "insert_detail": {
+      "client_ms": 1997.111
+    },
+    "incremental_summary": {
+      "client_ms": 1118.306,
+      "merge_result": [
+        [
+          0,
+          120
+        ]
+      ]
+    },
+    "full_rebuild": {
+      "client_ms": 1568.063
+    },
+    "replay_copy": {
+      "client_ms": 583.89,
+      "rows_loaded": 0
+    }
+  },
+  "monitor_observations": {
+    "before": {
+      "credit_quota": "12.00",
+      "used_credits": "0.41",
+      "remaining_credits": "11.59",
+      "frequency": "NEVER"
+    },
+    "after_ingestion": {
+      "credit_quota": "12.00",
+      "used_credits": "0.69",
+      "remaining_credits": "11.31",
+      "frequency": "NEVER"
+    }
+  },
+  "limits": [
+    "SQL timings do not measure Power BI page rendering.",
+    "Representative profiles describe one measured repetition; history metrics summarize ten repetitions.",
+    "Monthly summaries support month/quarter/year store and region questions, not item or daily drill-through.",
+    "Basket anchors are additive only when a whole five-line basket remains in one date/store group.",
+    "The million-row delivery is one observed append batch; maintenance timings are not repeated medians.",
+    "The single-writer ledger is not a general concurrent ingestion service.",
+    "Resource-monitor readings are rounded and may lag; storage and serverless are excluded."
+  ]
+}

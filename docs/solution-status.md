@@ -1,5 +1,30 @@
 # Implemented work and the next proof
 
+## Larger source comparison completed
+
+A separate PERFORMANCE_100M schema now contains a validated 100-million-line
+baseline and matching date-ordered detail. Eight reporting measures reconcile
+with a 2,880-row monthly store summary. The matched source benchmark recorded
+120 timings on Gen1 Medium, with persisted result reuse disabled. For the broad
+regional question, median Snowflake duration fell from 826.5 to 123 ms. A monthly
+detail profile scanned four rather than sixty-four partitions. Ordering was
+slower for one measured question; that result remains in the comparison.
+
+An external million-row CSV was staged and copied, reconciled with its independent
+manifest, then atomically applied to a current detail clone, monthly summary, and
+delivery ledger. The current source contains 101M lines and $2,691,171,518.30 net
+sales. All monthly rows matched a full recomputation. Replaying the file loaded
+zero rows and preserved complete current-model fingerprints. One observed
+incremental MERGE took 1.118 s versus 1.568 s for a full monthly rebuild; those
+single-batch observations are separate from repeated query medians.
+
+The original schemas and four snapshot reports are preserved. New connected
+Store Operations copies have parsed models; native report validation is in
+progress. No new page-rendering, Import-refresh, or Service-policy result is
+claimed yet. [Full method and selected evidence](100m-performance-showcase.md).
+
+## Earlier completed work
+
 The public studio combines three completed parts:
 
 - A real Snowflake build containing 10 million generated sales lines, ordered

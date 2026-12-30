@@ -1,0 +1,2 @@
+# Optional chart generation for the recorded performance comparison.
+matplotlib>=3.11,<4
