@@ -1,0 +1,208 @@
+{
+  "title": "External CSV to Snowflake to Power BI Desktop",
+  "executed_date": "2026-12-30",
+  "synthetic": true,
+  "scope": "Separate small connected Import report; original four reports remain offline snapshots.",
+  "source_batches": [
+    {
+      "phase": "baseline",
+      "started_at_utc": "2026-12-30T22:15:54.202530+00:00",
+      "finished_at_utc": "2026-12-30T22:16:03.169458+00:00",
+      "file": {
+        "file": "baseline-801599f77602.csv",
+        "rows": 100,
+        "bytes": 5821,
+        "sha256": "801599f776027b6612b8b5b10c3da109913cd0329d8a6440fd86c46a1b3adffb"
+      },
+      "copy": {
+        "status": "LOADED",
+        "rows_parsed": 100,
+        "rows_loaded": 100,
+        "errors_seen": 0
+      },
+      "merge": {
+        "inserted": 100,
+        "updated": 0
+      },
+      "actual": {
+        "active_rows": 100,
+        "physical_rows": 100,
+        "net_sales": "6050.00",
+        "cost_amount": "3630.00",
+        "units": 200,
+        "history_rows": 50,
+        "gross_profit": "2420.00"
+      },
+      "reconciled": true,
+      "warehouse_state_at_end": "SUSPENDED"
+    },
+    {
+      "phase": "delta",
+      "started_at_utc": "2026-12-30T22:23:29.938981+00:00",
+      "finished_at_utc": "2026-12-30T22:23:37.626023+00:00",
+      "file": {
+        "file": "delta-0ec9633bf945.csv",
+        "rows": 4,
+        "bytes": 330,
+        "sha256": "0ec9633bf945f2b503df7b9af2754945ff59911ff2072277f19081273dacec2f"
+      },
+      "copy": {
+        "status": "LOADED",
+        "rows_parsed": 4,
+        "rows_loaded": 4,
+        "errors_seen": 0
+      },
+      "merge": {
+        "inserted": 2,
+        "updated": 2
+      },
+      "actual": {
+        "active_rows": 101,
+        "physical_rows": 102,
+        "net_sales": "6313.00",
+        "cost_amount": "3787.80",
+        "units": 202,
+        "history_rows": 50,
+        "gross_profit": "2525.20"
+      },
+      "reconciled": true,
+      "warehouse_state_at_end": "SUSPENDED"
+    },
+    {
+      "phase": "replay",
+      "started_at_utc": "2026-12-30T22:24:46.555874+00:00",
+      "finished_at_utc": "2026-12-30T22:24:54.153027+00:00",
+      "file": {
+        "file": "delta-0ec9633bf945.csv",
+        "rows": 4,
+        "bytes": 330,
+        "sha256": "0ec9633bf945f2b503df7b9af2754945ff59911ff2072277f19081273dacec2f"
+      },
+      "copy": {
+        "status": "LOADED",
+        "rows_parsed": 4,
+        "rows_loaded": 4,
+        "errors_seen": 0
+      },
+      "merge": {
+        "inserted": 0,
+        "updated": 0
+      },
+      "actual": {
+        "active_rows": 101,
+        "physical_rows": 102,
+        "net_sales": "6313.00",
+        "cost_amount": "3787.80",
+        "units": 202,
+        "history_rows": 50,
+        "gross_profit": "2525.20"
+      },
+      "reconciled": true,
+      "warehouse_state_at_end": "SUSPENDED"
+    }
+  ],
+  "native_model": {
+    "baseline": {
+      "values": {
+        "GrossProfit": 2420,
+        "NetSales": 6050,
+        "Units": 200,
+        "LatestVersion": 1,
+        "Rows": 100,
+        "HistoryRows": 50,
+        "RecentRows": 50
+      },
+      "partitions": [
+        {
+          "partition": "HistorySales",
+          "table": "HistorySales",
+          "state": "Ready",
+          "dateTimeKind": "Unspecified",
+          "refreshedAt": "2026-12-30T22:22:29.1066670"
+        },
+        {
+          "partition": "RecentSales",
+          "table": "RecentSales",
+          "state": "Ready",
+          "dateTimeKind": "Unspecified",
+          "refreshedAt": "2026-12-30T22:22:29.1100000"
+        }
+      ],
+      "observed_at_utc": "2026-12-30T22:23:25.3731720Z"
+    },
+    "after_delta": {
+      "values": {
+        "GrossProfit": 2525.2,
+        "NetSales": 6313,
+        "Units": 202,
+        "LatestVersion": 2,
+        "Rows": 101,
+        "HistoryRows": 50,
+        "RecentRows": 51
+      },
+      "partitions": [
+        {
+          "partition": "HistorySales",
+          "table": "HistorySales",
+          "state": "Ready",
+          "dateTimeKind": "Unspecified",
+          "refreshedAt": "2026-12-30T22:22:29.1066670"
+        },
+        {
+          "partition": "RecentSales",
+          "table": "RecentSales",
+          "state": "Ready",
+          "dateTimeKind": "Unspecified",
+          "refreshedAt": "2026-12-30T22:24:35.7533330"
+        }
+      ],
+      "observed_at_utc": "2026-12-30T22:26:10.5856445Z"
+    },
+    "history_refresh_time_unchanged": true,
+    "recent_refresh_time_changed": true,
+    "successful_refresh_action": "Desktop: RecentSales > Refresh > Schema and data",
+    "cache_finding": "TOM Full and Desktop Data-only advanced processing timestamps but reused stale mashup results. Reconciliation rejected both as successful source refreshes."
+  },
+  "connector_selects": [
+    {
+      "started_at_utc": "2026-12-30T22:22:28.340000+00:00",
+      "ended_at_utc": "2026-12-30T22:22:28.843000+00:00",
+      "sql": "select \"LINE_ID\",\r\n    \"SALE_DATE\",\r\n    \"STORE_KEY\",\r\n    \"PRODUCT_KEY\",\r\n    \"QUANTITY\",\r\n    \"NET_SALES\",\r\n    \"COST_AMOUNT\",\r\n    \"SOURCE_VERSION\",\r\n    \"INGESTED_AT\"\r\nfrom \"RETAIL_ANALYTICS_LAB\".\"INGESTION_PROOF\".\"V_SALES_CURRENT\"\r\nwhere \"SALE_DATE\" < CAST('2026-12-30' as DATE)",
+      "status": "SUCCESS",
+      "rows_produced": 50
+    },
+    {
+      "started_at_utc": "2026-12-30T22:22:28.652000+00:00",
+      "ended_at_utc": "2026-12-30T22:22:28.867000+00:00",
+      "sql": "select \"LINE_ID\",\r\n    \"SALE_DATE\",\r\n    \"STORE_KEY\",\r\n    \"PRODUCT_KEY\",\r\n    \"QUANTITY\",\r\n    \"NET_SALES\",\r\n    \"COST_AMOUNT\",\r\n    \"SOURCE_VERSION\",\r\n    \"INGESTED_AT\"\r\nfrom \"RETAIL_ANALYTICS_LAB\".\"INGESTION_PROOF\".\"V_SALES_CURRENT\"\r\nwhere \"SALE_DATE\" >= CAST('2026-12-30' as DATE) and \"SALE_DATE\" < CAST('2026-12-31' as DATE)",
+      "status": "SUCCESS",
+      "rows_produced": 50
+    },
+    {
+      "started_at_utc": "2026-12-30T22:24:34.999000+00:00",
+      "ended_at_utc": "2026-12-30T22:24:35.661000+00:00",
+      "sql": "select \"LINE_ID\",\r\n    \"SALE_DATE\",\r\n    \"STORE_KEY\",\r\n    \"PRODUCT_KEY\",\r\n    \"QUANTITY\",\r\n    \"NET_SALES\",\r\n    \"COST_AMOUNT\",\r\n    \"SOURCE_VERSION\",\r\n    \"INGESTED_AT\"\r\nfrom \"RETAIL_ANALYTICS_LAB\".\"INGESTION_PROOF\".\"V_SALES_CURRENT\"\r\nwhere \"SALE_DATE\" >= CAST('2026-12-30' as DATE) and \"SALE_DATE\" < CAST('2026-12-31' as DATE)",
+      "status": "SUCCESS",
+      "rows_produced": 51
+    }
+  ],
+  "cost": {
+    "monitor_before": "0.15",
+    "monitor_after": "0.24",
+    "observed_increase": "0.09",
+    "quota": "2.00",
+    "frequency": "NEVER",
+    "warehouse_state_at_end": "SUSPENDED",
+    "limitation": "Rounded cumulative monitor readings; metering can lag. Not a final invoice and excludes storage."
+  },
+  "limits": [
+    "Selective Desktop table refresh, not a deployed Power BI Service incremental refresh policy.",
+    "No SAP extraction, production CDC connector, scheduling, or 10M-row Power BI refresh benchmark.",
+    "Manual delivery and refresh; timestamps are observations, not an automated end-to-end latency benchmark.",
+    "Duplicate replay was verified at the Snowflake target; no extra Power BI source refresh was needed after an unchanged target.",
+    "Baseline ingest timestamp was session-local NTZ; delta ingestion was corrected to explicit UTC. Baseline watermark is excluded from public evidence.",
+    "Rejected input aborts COPY; same-version conflicts abort MERGE. No quarantine workflow was demonstrated."
+  ],
+  "source_history_unchanged": true,
+  "replay_target_unchanged": true
+}

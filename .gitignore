@@ -52,3 +52,6 @@ results/**/*.json
 
 /docs/evidence/README.md
 /scripts/check_experiment_lab.py
+
+!/scripts/capture_ingestion_refresh.ps1
+!/scripts/prepare_ingestion_project.ps1

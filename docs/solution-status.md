@@ -15,9 +15,22 @@ simulated. The browser companion executes JavaScript; the native project execute
 DAX in Power BI. The reports' 1M-derived snapshots are separate from the 10M SQL
 dataset.
 
-The next proof is a repeatable external-source load and a captured Snowflake
-connector refresh into Power BI, including a known incremental update and
-source-to-visible timings. See the [acceptance plan](ingestion-validation-plan.md).
+An additional connected proof executed on December 30, 2026: external CSVs were
+staged and loaded into an isolated Snowflake schema, merged by item/version,
+and refreshed through the Snowflake connector into a separate Power BI report.
+The baseline reconciled at 100 active lines and $6,050 in sales. A four-event
+update reconciled at 101 lines, $6,313 in sales, and $2,525.20 in gross profit.
+The recent Import table refreshed while the history table's processing timestamp
+stayed unchanged. Captured source SQL includes the folded date predicates.
+Replaying the delivery inserted and updated zero target rows. The cumulative
+monitor increased from 0.15 to 0.24 credits, and the warehouse was suspended.
+These rounded readings can lag metering and exclude storage.
+
+The [execution guide and evidence](ingestion-validation-plan.md) records the
+source/model reconciliation and a cache-related refresh pitfall. This is a
+bounded correctness proof, separate from the original four offline reports and
+the 10M SQL experiment. Source and processing timestamps are captured; automated
+freshness and matched native performance benchmarks remain future measurements.
 
 No SAP extraction, deployed incremental Service policy, verified composite
 aggregation routing, or native before/after latency result is claimed.

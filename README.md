@@ -98,7 +98,8 @@ The final Experiment Studio source is also included here.
 |---|---|---|
 | **Snowflake engineering** | Actual 10M-row generation, dimensions, ordered detail, daily aggregates, reconciliation, cost controls | Generated data; no SAP or retailer-source integration |
 | **SQL optimization** | Same warehouse, filters, definitions, and matching results across 120 timed queries | Warm SQL client timings; improvements vary by workload |
-| **Power BI engineering** | Native reports, semantic models, DAX, filtering, scenario logic, financial checks | Imported snapshots; no measured live connector refresh or end-to-end latency |
+| **Original Power BI reports** | Native reports, semantic models, DAX, filtering, scenario logic, financial checks | Fixed Import snapshots; connected ingestion demonstrated separately |
+| **Connected ingestion** | External CSV load, version-aware merge, captured Snowflake connector refresh, recent-only Desktop update, duplicate replay | Separate 100-row proof; Service scheduling and incremental policies remain future work |
 | **Performance investigation** | Runnable diagnostic exercise, capture worksheet, prepared source diagnostics | Incident durations are explicitly simulated |
 | **Public delivery** | Hosted scenario companion, report screenshots, downloads, source, evidence | Browser companion uses JavaScript, separate from the native Power BI engine |
 
@@ -106,9 +107,23 @@ The reports exercise model relationships, DAX, filter context, reconciliation,
 and interactive economics. Their data is a fixed snapshot.
 An embedded snapshot does **not** establish a live Snowflake-to-Power BI ingestion
 pipeline. The snapshots derive from reconciled Snowflake exports; the 10M-row SQL
-benchmark is separate. External ingestion, scheduled refresh, incremental
-processing, and freshness need their own evidence. See the
-[ingestion validation plan](docs/ingestion-validation-plan.md).
+benchmark is separate.
+
+**A separate connected proof now closes the external-file-to-report gap.**
+A 100-line CSV was loaded into Snowflake and refreshed into a native Power BI
+Import model. A correction, cancellation, and two new sales changed the report
+to **101 active lines, $6,313 in sales, and $2,525.20 in gross profit**. Only the
+recent table refreshed; the historical table's processing timestamp stayed
+unchanged. Snowflake query history confirms the date filter reached the source.
+Replaying the delivery changed zero target rows.
+
+![Connected Power BI report after the reconciled update](docs/images/reports/connected-ingestion.jpg)
+
+The monitor rose by **0.09 credits** during this bounded exercise; the warehouse
+was suspended afterward. Rounded monitor readings can lag billing.
+See the [execution evidence and reproduction guide](docs/ingestion-validation-plan.md).
+This proves a small connected flow and selective Desktop refresh. Scheduled
+Service refresh and a deployed incremental refresh policy remain separate work.
 
 ## Measured performance, with the complete comparison
 
@@ -159,6 +174,9 @@ flowchart LR
     A --> Q
     E[Reconciled 1M-derived exports] --> I[Embedded Power BI Import snapshots]
     I --> R[Native retail reports and scenario studio]
+    F[External synthetic CSV deliveries] --> M[Snowflake version-aware merge]
+    M --> V[Filtered current-sales view]
+    V --> P[Separate connected Power BI proof]
     A -. proposed aggregation mapping .-> C[Future composite model]
     O -. proposed DirectQuery detail .-> C
 ```
