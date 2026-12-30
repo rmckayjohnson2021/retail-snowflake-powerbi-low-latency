@@ -34,3 +34,13 @@ freshness and matched native performance benchmarks remain future measurements.
 
 No SAP extraction, deployed incremental Service policy, verified composite
 aggregation routing, or native before/after latency result is claimed.
+
+An advanced Snowflake experiment now compares full 10M aggregate rebuilds,
+standard Stream maintenance, an append-only journal procedure, and a streamlined
+MERGE. In the final five matched batches, client medians were 2,551.119 ms full,
+3,302.799 ms procedure, and 2,401.267 ms direct. The rollup operator processed 22
+change records instead of 10M facts; actual source/feed scan medians were
+110,660,096 and 11,776 bytes. Target I/O remains. Exact aggregate comparisons,
+rollback/replay checks, and 20 final data checks passed. Observed monitor usage
+rose from 0.24 to 0.38 credits; warehouse suspended. See the
+[method, concurrency boundaries, and evidence](advanced-snowflake-tuning.md).

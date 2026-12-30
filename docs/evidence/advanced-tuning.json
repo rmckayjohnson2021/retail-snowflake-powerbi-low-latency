@@ -1,0 +1,3117 @@
+{
+  "title": "Profile-driven Snowflake aggregate maintenance on 10M facts",
+  "executed_date": "2026-12-30",
+  "synthetic": true,
+  "detail_rows": 10000000,
+  "method": {
+    "warehouse": "Gen1 X-Small, single cluster",
+    "measured_pairs_per_phase": 5,
+    "warmup_batches_per_phase": 1,
+    "persisted_result_reuse": false,
+    "warehouse_cache": "Allowed; hot compressed synthetic data. Raw profile cache values are retained as reported.",
+    "timing_boundary": "Client time for aggregate maintenance after a committed common source batch; excludes source/journal construction, profiles, and full reconciliation.",
+    "direct_mode": "Serialized batch writer and consumers. Timed direct path includes affected-date lookup and one autocommitted MERGE.",
+    "concurrent_mode": "Reusable consumer defaults to a transaction around date lookup and MERGE. Empty-feed smoke tested; its latency is not represented by the serialized benchmark.",
+    "procedure_scope": "Procedure includes additional inline aggregate-state validation; direct and full variants rely on validated input and external reconciliation.",
+    "sample_limit": "Five measurements per variant; descriptive medians/min/max, no production percentile or significance claim."
+  },
+  "initial_standard_stream": {
+    "started_at_utc": "2026-12-30T22:35:20.153939+00:00",
+    "finished_at_utc": "2026-12-30T22:37:59.765451+00:00",
+    "timing_summary": {
+      "full": {
+        "client_median_ms": 2618.431,
+        "client_min_ms": 2442.039,
+        "client_max_ms": 2742.484
+      },
+      "incremental": {
+        "client_median_ms": 4620.649,
+        "client_min_ms": 4206.0,
+        "client_max_ms": 6044.912
+      }
+    },
+    "samples": [
+      {
+        "batch": 0,
+        "warmup": true,
+        "variant_order": [
+          "incremental",
+          "full"
+        ],
+        "client_ms": {
+          "full": 2821.825,
+          "incremental": 3935.805
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376154,
+          "lines": 10000000,
+          "net_sales": "265337046.26",
+          "cost_amount": "184974824.30",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 109939712,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376154
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376154
+                },
+                "io": {
+                  "bytes_written": 20024320
+                }
+              }
+            ]
+          },
+          "stream_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 2512491,
+                "io": {
+                  "bytes_scanned": 46233600,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              },
+              {
+                "role": "detail_fact",
+                "rows_output": 2512491,
+                "io": {
+                  "bytes_scanned": 46529536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "aggregate_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 4890624,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 8
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_deleted": 1,
+                  "number_of_rows_inserted": 1,
+                  "number_of_rows_updated": 18
+                },
+                "io": {
+                  "bytes_scanned": 4866048,
+                  "bytes_written": 4891648,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 1,
+        "warmup": false,
+        "variant_order": [
+          "full",
+          "incremental"
+        ],
+        "client_ms": {
+          "full": 2686.556,
+          "incremental": 4620.649
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337116.40",
+          "cost_amount": "184974868.03",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110071296,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20011520
+                }
+              }
+            ]
+          },
+          "stream_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 2508291,
+                "io": {
+                  "bytes_scanned": 46451712,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              },
+              {
+                "role": "detail_fact",
+                "rows_output": 2508291,
+                "io": {
+                  "bytes_scanned": 46674944,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "aggregate_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 7368192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 8
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_deleted": 1,
+                  "number_of_rows_updated": 19
+                },
+                "io": {
+                  "bytes_scanned": 7314944,
+                  "bytes_written": 7313920,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 2,
+        "warmup": false,
+        "variant_order": [
+          "incremental",
+          "full"
+        ],
+        "client_ms": {
+          "full": 2618.431,
+          "incremental": 4206.0
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337251.96",
+          "cost_amount": "184974954.37",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110202368,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20029440
+                }
+              }
+            ]
+          },
+          "stream_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 2535509,
+                "io": {
+                  "bytes_scanned": 46949888,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              },
+              {
+                "role": "detail_fact",
+                "rows_output": 2535509,
+                "io": {
+                  "bytes_scanned": 47195136,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "aggregate_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 9876480,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 7
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 9810944,
+                  "bytes_written": 9868800,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 3,
+        "warmup": false,
+        "variant_order": [
+          "full",
+          "incremental"
+        ],
+        "client_ms": {
+          "full": 2442.039,
+          "incremental": 4899.862
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337116.27",
+          "cost_amount": "184974870.30",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110366208,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20022784
+                }
+              }
+            ]
+          },
+          "stream_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 2525880,
+                "io": {
+                  "bytes_scanned": 46774272,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              },
+              {
+                "role": "detail_fact",
+                "rows_output": 2525880,
+                "io": {
+                  "bytes_scanned": 47019008,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "aggregate_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 9922048,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 6
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 9868800,
+                  "bytes_written": 9868800,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 4,
+        "warmup": false,
+        "variant_order": [
+          "incremental",
+          "full"
+        ],
+        "client_ms": {
+          "full": 2742.484,
+          "incremental": 4328.65
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337204.14",
+          "cost_amount": "184974933.13",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110530048,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20028928
+                }
+              }
+            ]
+          },
+          "stream_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 2520892,
+                "io": {
+                  "bytes_scanned": 46684160,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              },
+              {
+                "role": "detail_fact",
+                "rows_output": 2520892,
+                "io": {
+                  "bytes_scanned": 46927360,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 21
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 21
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "aggregate_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 23,
+                "io": {
+                  "bytes_scanned": 9948160,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 6
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 21
+                },
+                "io": {
+                  "bytes_scanned": 9894912,
+                  "bytes_written": 7434752,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 5,
+        "warmup": false,
+        "variant_order": [
+          "full",
+          "incremental"
+        ],
+        "client_ms": {
+          "full": 2498.124,
+          "incremental": 6044.912
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337062.30",
+          "cost_amount": "184974835.90",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110660096,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20022784
+                }
+              }
+            ]
+          },
+          "stream_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 2512511,
+                "io": {
+                  "bytes_scanned": 46532096,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              },
+              {
+                "role": "detail_fact",
+                "rows_output": 2512511,
+                "io": {
+                  "bytes_scanned": 46773760,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 3
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 19
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 19
+                },
+                "io": {
+                  "bytes_written": 2048
+                }
+              }
+            ]
+          },
+          "aggregate_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 19,
+                "io": {
+                  "bytes_scanned": 2048,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 9999872,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 6
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 19
+                },
+                "io": {
+                  "bytes_scanned": 9946624,
+                  "bytes_written": 9985024,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rollback": {
+      "aggregate_unchanged": true,
+      "pending_stream_rows": 22
+    },
+    "original_source_unchanged": true
+  },
+  "journal_procedure": {
+    "started_at_utc": "2026-12-30T22:38:50.510535+00:00",
+    "finished_at_utc": "2026-12-30T22:41:13.772177+00:00",
+    "timing_summary": {
+      "full": {
+        "client_median_ms": 2592.495,
+        "client_min_ms": 2543.548,
+        "client_max_ms": 2697.302
+      },
+      "journal": {
+        "client_median_ms": 3287.494,
+        "client_min_ms": 2843.981,
+        "client_max_ms": 3692.982
+      }
+    },
+    "samples": [
+      {
+        "batch": 0,
+        "warmup": true,
+        "variant_order": [
+          "journal",
+          "full"
+        ],
+        "client_ms": {
+          "full": 2821.425,
+          "journal": 2544.662
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376154,
+          "lines": 10000000,
+          "net_sales": "265337046.26",
+          "cost_amount": "184974824.30",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 109971968,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376154
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376154
+                },
+                "io": {
+                  "bytes_written": 20028416
+                }
+              }
+            ]
+          },
+          "journal_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 4608,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "journal_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 4890624,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 8
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_deleted": 1,
+                  "number_of_rows_inserted": 1,
+                  "number_of_rows_updated": 18
+                },
+                "io": {
+                  "bytes_scanned": 4866048,
+                  "bytes_written": 4891648,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 1,
+        "warmup": false,
+        "variant_order": [
+          "full",
+          "journal"
+        ],
+        "client_ms": {
+          "full": 2571.346,
+          "journal": 3144.736
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337116.40",
+          "cost_amount": "184974868.03",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110070784,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20024320
+                }
+              }
+            ]
+          },
+          "journal_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 5120,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "journal_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 7368192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 8
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_deleted": 1,
+                  "number_of_rows_updated": 19
+                },
+                "io": {
+                  "bytes_scanned": 7314944,
+                  "bytes_written": 7370752,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 2,
+        "warmup": false,
+        "variant_order": [
+          "journal",
+          "full"
+        ],
+        "client_ms": {
+          "full": 2667.06,
+          "journal": 3616.884
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337251.96",
+          "cost_amount": "184974954.37",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110169088,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20024832
+                }
+              }
+            ]
+          },
+          "journal_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 6144,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "journal_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 12348416,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 6
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12291072,
+                  "bytes_written": 12325376,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 3,
+        "warmup": false,
+        "variant_order": [
+          "full",
+          "journal"
+        ],
+        "client_ms": {
+          "full": 2592.495,
+          "journal": 2843.981
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337116.27",
+          "cost_amount": "184974870.30",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110300160,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20026368
+                }
+              }
+            ]
+          },
+          "journal_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 7168,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "journal_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 12399104,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12325376,
+                  "bytes_written": 12325376,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 4,
+        "warmup": false,
+        "variant_order": [
+          "journal",
+          "full"
+        ],
+        "client_ms": {
+          "full": 2543.548,
+          "journal": 3287.494
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337204.14",
+          "cost_amount": "184974933.13",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110431232,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20025344
+                }
+              }
+            ]
+          },
+          "journal_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 7680,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 21
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 21
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "journal_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 24,
+                "io": {
+                  "bytes_scanned": 14880256,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 21
+                },
+                "io": {
+                  "bytes_scanned": 14786048,
+                  "bytes_written": 7373824,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 5,
+        "warmup": false,
+        "variant_order": [
+          "full",
+          "journal"
+        ],
+        "client_ms": {
+          "full": 2697.302,
+          "journal": 3692.982
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337062.30",
+          "cost_amount": "184974835.90",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110561280,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20026368
+                }
+              }
+            ]
+          },
+          "journal_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 8192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 19
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 19
+                },
+                "io": {
+                  "bytes_written": 2048
+                }
+              }
+            ]
+          },
+          "journal_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 19,
+                "io": {
+                  "bytes_scanned": 2048,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 19,
+                "io": {
+                  "bytes_scanned": 9936896,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 6
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 19
+                },
+                "io": {
+                  "bytes_scanned": 9885184,
+                  "bytes_written": 9883648,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rollback": {
+      "aggregate_unchanged": true,
+      "pending_stream_rows": 22
+    },
+    "original_source_unchanged": true
+  },
+  "final_matched_comparison": {
+    "started_at_utc": "2026-12-30T22:41:56.209693+00:00",
+    "finished_at_utc": "2026-12-30T22:44:47.766227+00:00",
+    "timing_summary": {
+      "full": {
+        "client_median_ms": 2551.119,
+        "client_min_ms": 2512.164,
+        "client_max_ms": 2606.662
+      },
+      "procedure": {
+        "client_median_ms": 3302.799,
+        "client_min_ms": 2808.305,
+        "client_max_ms": 4519.527
+      },
+      "direct": {
+        "client_median_ms": 2401.267,
+        "client_min_ms": 2058.096,
+        "client_max_ms": 2791.038
+      }
+    },
+    "samples": [
+      {
+        "batch": 6,
+        "warmup": true,
+        "variant_order": [
+          "full",
+          "procedure",
+          "direct"
+        ],
+        "client_ms": {
+          "full": 2920.39,
+          "procedure": 2868.892,
+          "direct": 2442.254
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337177.05",
+          "cost_amount": "184974921.24",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110660776,
+                  "percentage_scanned_from_cache": 0.5638,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20026880
+                }
+              }
+            ]
+          },
+          "direct_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 8192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 23,
+                "io": {
+                  "bytes_scanned": 12817920,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12326400,
+                  "bytes_written": 12298752,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          },
+          "procedure_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 8192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 2048
+                }
+              }
+            ]
+          },
+          "procedure_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 2048,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 23,
+                "io": {
+                  "bytes_scanned": 12817920,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12326400,
+                  "bytes_written": 12325888,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 7,
+        "warmup": false,
+        "variant_order": [
+          "procedure",
+          "direct",
+          "full"
+        ],
+        "client_ms": {
+          "full": 2551.119,
+          "procedure": 2917.395,
+          "direct": 2240.736
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337036.35",
+          "cost_amount": "184974840.27",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110561792,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20022784
+                }
+              }
+            ]
+          },
+          "direct_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 8192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 12790272,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 4
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12298752,
+                  "bytes_written": 12298752,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          },
+          "procedure_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 8192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 2048
+                }
+              }
+            ]
+          },
+          "procedure_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 2048,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 12817408,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12325888,
+                  "bytes_written": 12325888,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 8,
+        "warmup": false,
+        "variant_order": [
+          "direct",
+          "full",
+          "procedure"
+        ],
+        "client_ms": {
+          "full": 2523.037,
+          "procedure": 3302.799,
+          "direct": 2791.038
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337087.49",
+          "cost_amount": "184974888.17",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110660096,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20025856
+                }
+              }
+            ]
+          },
+          "direct_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 8192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 12951040,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 4
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 14686208,
+                  "bytes_written": 14686208,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          },
+          "procedure_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 8192,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 2048
+                }
+              }
+            ]
+          },
+          "procedure_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 2048,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 10221568,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 9758720,
+                  "bytes_written": 9758720,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 9,
+        "warmup": false,
+        "variant_order": [
+          "full",
+          "procedure",
+          "direct"
+        ],
+        "client_ms": {
+          "full": 2559.648,
+          "procedure": 2808.305,
+          "direct": 2058.096
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376153,
+          "lines": 10000000,
+          "net_sales": "265337241.45",
+          "cost_amount": "184975001.91",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110660096,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376153
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376153
+                },
+                "io": {
+                  "bytes_written": 20025856
+                }
+              }
+            ]
+          },
+          "direct_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 11776,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 12790272,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 4
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12298752,
+                  "bytes_written": 12298752,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          },
+          "procedure_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 11776,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "procedure_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 12817408,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12325888,
+                  "bytes_written": 12325888,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 10,
+        "warmup": false,
+        "variant_order": [
+          "procedure",
+          "direct",
+          "full"
+        ],
+        "client_ms": {
+          "full": 2606.662,
+          "procedure": 3642.441,
+          "direct": 2528.478
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376152,
+          "lines": 10000000,
+          "net_sales": "265337020.39",
+          "cost_amount": "184974833.24",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110660096,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376152
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376152
+                },
+                "io": {
+                  "bytes_written": 20022272
+                }
+              }
+            ]
+          },
+          "direct_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 12800,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 24,
+                "io": {
+                  "bytes_scanned": 10551296,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 4
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 21
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_deleted": 1,
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 12298752,
+                  "bytes_written": 12298752,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          },
+          "procedure_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 12800,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 21
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 21
+                },
+                "io": {
+                  "bytes_written": 1536
+                }
+              }
+            ]
+          },
+          "procedure_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 1536,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 7821824,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_deleted": 1,
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 7371264,
+                  "bytes_written": 7371264,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "batch": 11,
+        "warmup": false,
+        "variant_order": [
+          "direct",
+          "full",
+          "procedure"
+        ],
+        "client_ms": {
+          "full": 2512.164,
+          "procedure": 4519.527,
+          "direct": 2401.267
+        },
+        "stream_records": 22,
+        "reconciliation": {
+          "differing_rows": 0,
+          "groups": 1376152,
+          "lines": 10000000,
+          "net_sales": "265336949.14",
+          "cost_amount": "184974774.69",
+          "stream_rows_remaining": 0
+        },
+        "profiles": {
+          "full_rebuild": {
+            "available": true,
+            "scans": [
+              {
+                "role": "detail_fact",
+                "rows_output": 10000000,
+                "io": {
+                  "bytes_scanned": 110660096,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 9,
+                  "partitions_total": 9
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 10000000,
+                "output_rows": 1376152
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 1376152
+                },
+                "io": {
+                  "bytes_written": 20028416
+                }
+              }
+            ]
+          },
+          "direct_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 13312,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 21,
+                "io": {
+                  "bytes_scanned": 13024768,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 4
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 14759936,
+                  "bytes_written": 14759424,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          },
+          "procedure_grouping": {
+            "available": true,
+            "scans": [
+              {
+                "role": "journal_feed",
+                "rows_output": 22,
+                "io": {
+                  "bytes_scanned": 13312,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 2,
+                  "partitions_total": 2
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "input_rows": 22,
+                "output_rows": 20
+              }
+            ],
+            "writes": [
+              {
+                "operator": "Insert",
+                "dml": {
+                  "number_of_rows_inserted": 20
+                },
+                "io": {
+                  "bytes_written": 2048
+                }
+              }
+            ]
+          },
+          "procedure_merge": {
+            "available": true,
+            "scans": [
+              {
+                "role": "delta_groups",
+                "rows_output": 20,
+                "io": {
+                  "bytes_scanned": 2048,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 1,
+                  "partitions_total": 1
+                }
+              },
+              {
+                "role": "aggregate_target",
+                "rows_output": 24,
+                "io": {
+                  "bytes_scanned": 10295296,
+                  "percentage_scanned_from_cache": 1,
+                  "scan_progress": 1
+                },
+                "pruning": {
+                  "partitions_scanned": 3,
+                  "partitions_total": 5
+                }
+              }
+            ],
+            "aggregates": [],
+            "writes": [
+              {
+                "operator": "Merge",
+                "dml": {
+                  "number_of_rows_updated": 20
+                },
+                "io": {
+                  "bytes_scanned": 9832448,
+                  "bytes_written": 9888768,
+                  "percentage_scanned_from_cache": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rollback": {
+      "aggregate_unchanged": true,
+      "pending_stream_rows": 22
+    },
+    "original_source_unchanged": true
+  },
+  "observations": {
+    "full_detail_scan_median_bytes": 110660096,
+    "direct_journal_scan_median_bytes": 11776,
+    "detail_aggregate_input_rows": 10000000,
+    "direct_aggregate_input_rows": 22,
+    "direct_client_median_reduction_vs_full_pct": 5.87,
+    "note": "Feed scan reduction is not total pipeline I/O: target MERGE still reads and rewrites micro-partitions; upstream journal construction is excluded."
+  },
+  "checks": {
+    "final_models": {
+      "TUNING_STUDIO": [
+        {
+          "check": "baseline row count",
+          "violations": 0
+        },
+        {
+          "check": "unique line IDs",
+          "violations": 0
+        },
+        {
+          "check": "date dimension count",
+          "violations": 0
+        },
+        {
+          "check": "store dimension count",
+          "violations": 0
+        },
+        {
+          "check": "department dimension count",
+          "violations": 0
+        },
+        {
+          "check": "product dimension count",
+          "violations": 0
+        },
+        {
+          "check": "missing or inconsistent foreign keys",
+          "violations": 0
+        },
+        {
+          "check": "financial calculations",
+          "violations": 0
+        },
+        {
+          "check": "basket consistency",
+          "violations": 0
+        },
+        {
+          "check": "Unique aggregate grain",
+          "violations": 0
+        }
+      ],
+      "TUNING_JOURNAL": [
+        {
+          "check": "baseline row count",
+          "violations": 0
+        },
+        {
+          "check": "unique line IDs",
+          "violations": 0
+        },
+        {
+          "check": "date dimension count",
+          "violations": 0
+        },
+        {
+          "check": "store dimension count",
+          "violations": 0
+        },
+        {
+          "check": "department dimension count",
+          "violations": 0
+        },
+        {
+          "check": "product dimension count",
+          "violations": 0
+        },
+        {
+          "check": "missing or inconsistent foreign keys",
+          "violations": 0
+        },
+        {
+          "check": "financial calculations",
+          "violations": 0
+        },
+        {
+          "check": "basket consistency",
+          "violations": 0
+        },
+        {
+          "check": "Unique aggregate grain",
+          "violations": 0
+        }
+      ]
+    },
+    "default_transaction_empty_smoke": {
+      "aggregate_unchanged": true,
+      "merge": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "consistency_mode": "transaction_snapshot"
+    },
+    "standard_empty_retry_unchanged": true,
+    "journal_duplicate_and_empty_retry": {
+      "source_batch_skipped": true,
+      "journal_unchanged": true,
+      "aggregate_unchanged": true
+    },
+    "direct_duplicate_and_empty_retry": {
+      "source_batch_skipped": true,
+      "aggregate_unchanged": true
+    },
+    "final_reconciliation": {
+      "differing_rows": 0,
+      "groups": 1376152,
+      "lines": 10000000,
+      "net_sales": "265336949.14",
+      "cost_amount": "184974774.69",
+      "stream_rows_remaining": 0
+    }
+  },
+  "cost": {
+    "monitor_before": "0.24",
+    "monitor_after": "0.38",
+    "observed_increase": "0.14",
+    "quota": "2.00",
+    "frequency": "NEVER",
+    "warehouse_state_at_end": "SUSPENDED",
+    "limitation": "Rounded cumulative monitor observations can lag metering and exclude storage; not an invoice."
+  },
+  "limits": [
+    "SQL aggregate maintenance, not Power BI rendering/refresh timing or a production thirty-minute-dashboard fix.",
+    "Manual bounded execution, no live SAP extraction, scheduled task, serverless service, or concurrent-ingestion load test.",
+    "The batch ledger assumes one serialized writer; standard-table uniqueness constraints do not provide multiwriter deduplication.",
+    "Additive measures only. Distinct baskets and nonadditive statistics require separate modeling.",
+    "Zero-copy clones share initial storage; subsequent DML and retained history consume storage.",
+    "Original four Power BI reports remain offline snapshots; the separate 100-row connector proof is documented independently."
+  ]
+}

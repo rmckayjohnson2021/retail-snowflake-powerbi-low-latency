@@ -98,6 +98,7 @@ The final Experiment Studio source is also included here.
 |---|---|---|
 | **Snowflake engineering** | Actual 10M-row generation, dimensions, ordered detail, daily aggregates, reconciliation, cost controls | Generated data; no SAP or retailer-source integration |
 | **SQL optimization** | Same warehouse, filters, definitions, and matching results across 120 timed queries | Warm SQL client timings; improvements vary by workload |
+| **Incremental Snowflake engineering** | Transactional change journal, independent Streams, aggregate MERGE, actual operator profiles, rollback and duplicate checks | Matched 10M aggregate-maintenance experiment; serialized batches, separate from Power BI latency |
 | **Original Power BI reports** | Native reports, semantic models, DAX, filtering, scenario logic, financial checks | Fixed Import snapshots; connected ingestion demonstrated separately |
 | **Connected ingestion** | External CSV load, version-aware merge, captured Snowflake connector refresh, recent-only Desktop update, duplicate replay | Separate 100-row proof; Service scheduling and incremental policies remain future work |
 | **Performance investigation** | Runnable diagnostic exercise, capture worksheet, prepared source diagnostics | Incident durations are explicitly simulated |
@@ -151,6 +152,15 @@ do not establish a fix for a thirty-minute production dashboard.
 · **[Data validation evidence](docs/evidence/10m-scale.json)**
 
 ## Investigating a thirty-minute dashboard
+
+The [advanced Snowflake experiment](docs/advanced-snowflake-tuning.md) compares a
+full 10M-row aggregate rebuild with a journal procedure and an incremental MERGE.
+Query Profile shows **10,000,000 versus 22 input records** to the rollup operator.
+Median source/feed scan bytes fell from **110,660,096 to 11,776**; target reads
+and writes still apply. Final matched client medians were **2.55 s full rebuild,
+3.30 s procedure, and 2.40 s streamlined MERGE**. Every batch reconciled exactly.
+Rollback and duplicate delivery were checked. The modest elapsed-time difference
+and the slower procedure are included in the results.
 
 The [performance playbook](docs/performance-investigation.md) distinguishes data
 refresh, page opening, slicer interaction, and stale data. It correlates Power BI

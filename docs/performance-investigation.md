@@ -11,6 +11,12 @@ The studio has **not** been observed taking thirty minutes to open. The existing
 [10M-row SQL experiment](scale-and-low-latency.md) is measured evidence; the
 incident examples below are explicitly simulated.
 
+The separate [advanced Snowflake experiment](advanced-snowflake-tuning.md)
+now provides measured aggregate-maintenance evidence: a full rebuild, a journal
+procedure, and a streamlined incremental MERGE on 10M facts. It includes actual
+operator profiles and exact result checks. Those SQL results are separate from
+the fictional incident durations below and from native Power BI latency.
+
 ## Try the incident walkthrough
 
 Open [the hosted interactive walkthrough](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/performance/)
