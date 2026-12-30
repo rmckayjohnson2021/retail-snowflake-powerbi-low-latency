@@ -49,3 +49,6 @@ results/**/*.json
 /scripts/*.ps1
 !/scripts/configure_baseline_model.ps1
 /sql/0[789]_export*
+
+/docs/evidence/README.md
+/scripts/check_experiment_lab.py

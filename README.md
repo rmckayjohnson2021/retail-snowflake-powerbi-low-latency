@@ -89,10 +89,8 @@ and SKU comparisons across 12,000 synthetic products.
 
 ![Promotion and SKU Performance in Power BI Desktop](docs/images/reports/report3.png)
 
-The operational projects and local starter work remain on the developer's machine;
-the website provides the native report download. This repository keeps the final
-Experiment Studio source and reusable engineering code without duplicating the
-generated starter projects and their embedded datasets.
+[Download all four native reports from the website](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/#native-reports).
+The final Experiment Studio source is also included here.
 
 ## What the work proves
 
@@ -104,8 +102,8 @@ generated starter projects and their embedded datasets.
 | **Performance investigation** | Runnable diagnostic exercise, capture worksheet, prepared source diagnostics | Incident durations are explicitly simulated |
 | **Public delivery** | Hosted scenario companion, report screenshots, downloads, source, evidence | Browser companion uses JavaScript, separate from the native Power BI engine |
 
-**Offline does not mean “only a picture.”** These reports exercise real model
-relationships, DAX, filter context, reconciliation, and interactive economics.
+The reports exercise model relationships, DAX, filter context, reconciliation,
+and interactive economics. Their data is a fixed snapshot.
 An embedded snapshot does **not** establish a live Snowflake-to-Power BI ingestion
 pipeline. The snapshots derive from reconciled Snowflake exports; the 10M-row SQL
 benchmark is separate. External ingestion, scheduled refresh, incremental
