@@ -1,4 +1,10 @@
-<p align="center"><img src="powerbi/assets/agiletech-logo.png" alt="1:1 AgileTech Solutions" width="300"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/brand/agiletech-logo-on-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/brand/agiletech-logo-on-light.png">
+    <img src="docs/images/brand/agiletech-logo-on-light.png" alt="1:1 AgileTech Solutions" width="300">
+  </picture>
+</p>
 
 # Retail Analytics Studio
 
