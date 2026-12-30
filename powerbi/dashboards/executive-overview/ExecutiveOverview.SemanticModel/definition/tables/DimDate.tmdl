@@ -1,0 +1,59 @@
+table DimDate
+	lineageTag: 7ccd6c8f-ff30-4aec-a341-4d8b2b015a6c
+	dataCategory: Time
+
+	column SALE_DATE
+		dataType: dateTime
+		isKey
+		formatString: yyyy-MM-dd
+		lineageTag: 59019b68-bea4-412d-b65b-c00f8a53aa65
+		summarizeBy: none
+		sourceColumn: SALE_DATE
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CALENDAR_YEAR
+		dataType: int64
+		formatString: 0
+		lineageTag: c1bf2e54-640f-4b8c-bccd-8e10f40f640a
+		summarizeBy: none
+		sourceColumn: CALENDAR_YEAR
+
+	column MONTH_NUMBER
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: eb6778b1-c6c5-4f13-8563-ad348d9eab9b
+		summarizeBy: none
+		sourceColumn: MONTH_NUMBER
+
+	column MONTH_NAME
+		dataType: string
+		lineageTag: ddbde01f-b42a-49a7-a941-7eec3dc342a5
+		summarizeBy: none
+		sourceColumn: MONTH_NAME
+		sortByColumn: MONTH_NUMBER
+
+	column CALENDAR_QUARTER
+		dataType: string
+		lineageTag: 1df9db6f-5ed0-4190-bbd2-274c200dc554
+		summarizeBy: none
+		sourceColumn: CALENDAR_QUARTER
+		sortByColumn: QUARTER_NUMBER
+
+	column QUARTER_NUMBER
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: fe6b850f-b5a8-4eaf-9604-08adf2dd54a1
+		summarizeBy: none
+		sourceColumn: QUARTER_NUMBER
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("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", BinaryEncoding.Base64), Compression.Deflate)), {"SALE_DATE", "CALENDAR_YEAR", "MONTH_NUMBER", "MONTH_NAME", "CALENDAR_QUARTER", "QUARTER_NUMBER"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"SALE_DATE", type date}, {"CALENDAR_YEAR", Int64.Type}, {"MONTH_NUMBER", Int64.Type}, {"MONTH_NAME", type text}, {"CALENDAR_QUARTER", type text}, {"QUARTER_NUMBER", Int64.Type}}, "en-US")
+				in
+				    Typed

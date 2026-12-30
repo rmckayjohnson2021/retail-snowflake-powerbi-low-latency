@@ -1,5 +1,6 @@
--- Run all three DML statements in one explicit transaction. A failure must
--- roll back BOTH the aggregate changes and the stream offset. No DDL here.
+-- Groups signed Stream changes and merges additive daily retail totals.
+-- The caller transaction keeps aggregate changes and the Stream offset together;
+-- rollback leaves the original totals and pending changes available for retry.
 DELETE FROM DELTA_GROUPS;
 -- @statement
 INSERT INTO DELTA_GROUPS
@@ -16,7 +17,7 @@ GROUP BY SALE_DATE, STORE_KEY, DEPARTMENT_KEY;
 -- @statement
 -- The runner validates the grouped delta and supplies a literal affected-date
 -- predicate to aid target pruning. A quantity/price correction can have zero
--- LINE_COUNT delta and nonzero money: never discard it on count alone.
+-- LINE_COUNT delta and nonzero money, so it still contributes to the rollup.
 MERGE INTO AGG_INCREMENTAL T USING DELTA_GROUPS S
 ON T.SALE_DATE=S.SALE_DATE AND T.STORE_KEY=S.STORE_KEY
    AND T.DEPARTMENT_KEY=S.DEPARTMENT_KEY AND ({{DATE_PREDICATE}})

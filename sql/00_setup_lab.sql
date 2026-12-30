@@ -1,7 +1,6 @@
--- Dedicated lab setup. Review and agree the 2-credit quota before execution.
--- Does not generate data or intentionally resume a warehouse.
--- Existing objects are preserved: inspect their actual settings after execution.
--- Never recreate/reset the monitor to bypass consumed credits.
+-- Creates the studio database, X-Small warehouse, and cumulative credit monitor.
+-- Existing objects keep their settings and the monitor keeps consumed credits.
+-- Data generation runs separately; setup does not intentionally resume compute.
 USE ROLE ACCOUNTADMIN;
 -- @statement
 CREATE RESOURCE MONITOR IF NOT EXISTS RETAIL_LAB_MONITOR

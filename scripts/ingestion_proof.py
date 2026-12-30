@@ -1,4 +1,4 @@
-"""Small external-file ingestion proof. All raw evidence defaults to ignored storage."""
+"""Load small sales CSV deliveries, merge versioned changes, and reconcile the resulting state."""
 from __future__ import annotations
 import argparse
 import csv

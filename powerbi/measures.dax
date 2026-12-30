@@ -1,4 +1,4 @@
-// Create these measures individually on FactSales (not calculated columns).
+// FactSales measures for the separate Snowflake model comparison.
 Net Sales = SUM(FactSales[NET_SALES])
 
 Gross Sales = SUM(FactSales[GROSS_SALES])

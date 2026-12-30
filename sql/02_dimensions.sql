@@ -1,3 +1,4 @@
+-- Shared retail calendar, store geography, departments, and product pricing.
 CREATE OR REPLACE TABLE DIM_DATE AS
 WITH N AS (
   SELECT ROW_NUMBER() OVER (ORDER BY SEQ4()) - 1 AS N

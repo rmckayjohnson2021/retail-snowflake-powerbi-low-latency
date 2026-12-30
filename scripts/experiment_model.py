@@ -1,4 +1,4 @@
-"""Transparent deterministic what-if arithmetic, not an estimated demand model."""
+"""Calculate promotion scenarios and contribution drivers with deterministic Decimal arithmetic."""
 from __future__ import annotations
 from calendar import monthrange
 from decimal import Decimal

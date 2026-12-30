@@ -1,3 +1,5 @@
+# Configures a local Power BI source-comparison model and saves its prior metadata.
+# Connector-derived types retain the Snowflake folding behavior checked in Desktop.
 param(
     [Parameter(Mandatory = $true)][ValidateRange(1, 65535)][int]$Port,
     [string]$LibraryDirectory = 'C:\Program Files\DAX Studio\bin',
@@ -37,7 +39,7 @@ try {
         return
     }
 
-    # Backup contains local source identifiers: it must remain in ignored storage.
+    # The local backup records the original model settings, including source identifiers.
     $backupDirectory = Join-Path $repoRoot '.local\powerbi\backups'
     New-Item -ItemType Directory -Path $backupDirectory -Force | Out-Null
     $backup = Join-Path $backupDirectory ('before-baseline-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.json')

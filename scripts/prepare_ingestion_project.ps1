@@ -1,7 +1,8 @@
+# Prepares the connected ingestion project's semantic model for Desktop.
 param([Parameter(Mandatory=$true)][string]$ProjectPath)
 $ErrorActionPreference='Stop'
-# Power BI Desktop and the existing DAX Studio TOM libraries are prerequisites.
-# Run once on a newly generated project before opening it in Desktop.
+# Converts a newly generated BIM model to TMDL with the installed DAX Studio
+# TOM libraries, ready for Power BI Desktop to open.
 $project=(Resolve-Path -LiteralPath $ProjectPath).Path
 $model=Join-Path $project 'RetailIngestionProof.SemanticModel'
 if(Test-Path -LiteralPath (Join-Path $model '.pbi')){throw 'Close Desktop and use a newly generated project; existing cache found.'}
@@ -13,6 +14,6 @@ if($database.Model.Annotations['RetailIngestionProof'].Value -ne 'true' -or $dat
 [Microsoft.AnalysisServices.Tabular.TmdlSerializer]::SerializeDatabaseToFolder($database,(Join-Path $model 'definition'))
 $roundtrip=[Microsoft.AnalysisServices.Tabular.TmdlSerializer]::DeserializeDatabaseFromFolder((Join-Path $model 'definition'))
 if($roundtrip.Model.Tables.Count -ne 2){throw 'TMDL round trip failed.'}
-# Retain the source outside the SemanticModel folder: Desktop must see one format.
+# The BIM source stays beside the project so Desktop sees only the TMDL definition.
 Move-Item -LiteralPath $source -Destination (Join-Path $project 'model-source.bim')
 Write-Output 'Validated two-table connected TMDL project.'

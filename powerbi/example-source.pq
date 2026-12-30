@@ -1,7 +1,7 @@
-// Optional Advanced Editor example for FactSales.
-// First create text parameters SnowflakeServer, WarehouseName and RoleName.
-// Use Power BI's native Snowflake connector and set storage mode in the model.
-// Baseline: change FACT_SALES to FACT_SALES_BASELINE.
+// Reads FactSales through the native Snowflake connector.
+// Text parameters supply the server, warehouse, and reporting role.
+// FACT_SALES is the ordered detail; FACT_SALES_BASELINE supplies the comparison.
+// The model controls the table's Import or DirectQuery storage mode.
 let
     Source = Snowflake.Databases(SnowflakeServer, WarehouseName, [Role=RoleName]),
     Database = Source{[Name="RETAIL_ANALYTICS_LAB", Kind="Database"]}[Data],

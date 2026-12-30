@@ -1,3 +1,5 @@
+# Records actual Desktop values and partition processing observations after refresh.
+# Expected totals distinguish a fresh source result from cached mashup data.
 param(
  [Parameter(Mandatory=$true)][int]$Port,
  [ValidateSet('baseline','delta','replay')][string]$ExpectedPhase='delta',
@@ -28,9 +30,9 @@ try{
   foreach($partition in $table.Partitions){if($partition.Mode.ToString() -ne 'Import' -or $partition.Source.Expression -notmatch 'INGESTION_PROOF' -or $partition.Source.Expression -notmatch 'Snowflake.Databases' -or $partition.Source.Expression -match 'Binary.Decompress|File.Contents|Web.Contents'){throw 'Only the connected proof model is supported.'}}
  }
  $before=Read-Times $model
- # Inspect only. A TOM processing timestamp can advance while Desktop reuses
- # cached mashup results. Refresh RecentSales through Desktop's Schema and data
- # action first; verify exact source totals here rather than trusting that clock.
+ # Desktop can advance a processing timestamp while reusing cached mashup data.
+ # The successful source test used Schema and data refresh; this capture checks
+ # exact totals so a newer clock cannot conceal an unchanged snapshot.
  $record=@{kind='Actual local Power BI Import model';action='Inspect';expectedPhase=$ExpectedPhase;observedAtUtc=[DateTime]::UtcNow.ToString('o');before=$before}
  $server.Refresh()
  $model=$server.Databases[0].Model

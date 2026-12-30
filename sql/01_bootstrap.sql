@@ -1,4 +1,4 @@
--- Dedicated synthetic lab objects only. Run with a role permitted to create them.
+-- Creates the warehouse and database context used by the synthetic retail dataset.
 CREATE WAREHOUSE IF NOT EXISTS RETAIL_LAB_WH
   WAREHOUSE_SIZE = 'XSMALL'
   AUTO_SUSPEND = 60

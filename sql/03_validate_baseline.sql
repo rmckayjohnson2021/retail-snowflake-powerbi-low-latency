@@ -1,4 +1,4 @@
--- Baseline-only validation; does not require or create optimized objects.
+-- Checks baseline counts, keys, relationships, financials, and basket consistency.
 SELECT 'baseline row count' AS CHECK_NAME,
        ABS(COUNT(*) - {{ROW_COUNT}}) AS VIOLATIONS FROM FACT_SALES_BASELINE
 UNION ALL SELECT 'unique line IDs', COUNT(*) - COUNT(DISTINCT LINE_ID) FROM FACT_SALES_BASELINE

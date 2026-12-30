@@ -1,5 +1,5 @@
-// Run in DAX Query View in both baseline and optimized reports.
-// The output must be identical. First query is eligible for aggregate routing.
+// Compares the same business totals across baseline and composite models.
+// The date/department query is designed for aggregation mappings at that grain.
 EVALUATE
 SUMMARIZECOLUMNS(
     DimDate[MONTH_START],

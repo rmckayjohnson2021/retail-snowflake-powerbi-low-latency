@@ -1,5 +1,5 @@
--- Same logical data; ordered physical load for date/store/department pruning.
--- No paid automatic clustering service is enabled.
+-- Loads equivalent detail in date/store order to support partition pruning.
+-- The ordering is established during the load rather than by automatic clustering.
 CREATE OR REPLACE TABLE FACT_SALES AS
 SELECT * FROM FACT_SALES_BASELINE
 ORDER BY SALE_DATE, STORE_KEY, DEPARTMENT_KEY, PRODUCT_KEY, LINE_ID;

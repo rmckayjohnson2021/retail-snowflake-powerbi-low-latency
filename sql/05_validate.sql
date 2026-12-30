@@ -1,4 +1,4 @@
--- Each row returns a check name and its violation count; all must equal zero.
+-- Returns a named result for each reconciliation check; zero violations is a pass.
 SELECT 'baseline row count' AS CHECK_NAME, ABS(COUNT(*) - {{ROW_COUNT}}) AS VIOLATIONS FROM FACT_SALES_BASELINE
 UNION ALL SELECT 'ordered row count', ABS(COUNT(*) - {{ROW_COUNT}}) FROM FACT_SALES
 UNION ALL SELECT 'unique line IDs', COUNT(*) - COUNT(DISTINCT LINE_ID) FROM FACT_SALES

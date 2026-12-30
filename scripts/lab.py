@@ -1,4 +1,4 @@
-"""Reproducible Snowflake lab runner with local-only connection configuration."""
+"""Build synthetic retail tables, reconcile financials, and compare Snowflake SQL workloads."""
 from __future__ import annotations
 
 import argparse
@@ -20,8 +20,8 @@ TABLES = {"baseline": "FACT_SALES_BASELINE", "ordered": "FACT_SALES", "aggregate
 METRICS = ("TOTAL_ELAPSED_TIME", "EXECUTION_TIME", "COMPILATION_TIME",
            "BYTES_SCANNED", "PARTITIONS_SCANNED", "PARTITIONS_TOTAL",
            "PERCENTAGE_SCANNED_FROM_CACHE")
-# INFORMATION_SCHEMA exposes these four; pruning/cache fields require another
-# telemetry source and must stay null when not collected.
+# This history lookup reads four metrics. Pruning and cache fields stay null
+# here because those observations come from a separate telemetry source.
 HISTORY_METRICS = ("TOTAL_ELAPSED_TIME", "EXECUTION_TIME", "COMPILATION_TIME", "BYTES_SCANNED")
 SUMS = """SUM(F.NET_SALES) AS NET_SALES, SUM(F.COST_AMOUNT) AS COST_AMOUNT,
  SUM(F.QUANTITY) AS QUANTITY, SUM(F.DISCOUNT_AMOUNT) AS DISCOUNT_AMOUNT,
@@ -100,8 +100,8 @@ def connection_options(connection_name=None):
     kw = dict(login_timeout=120, network_timeout=1800,
               session_parameters={"QUERY_TAG": "retail_lab", "STATEMENT_TIMEOUT_IN_SECONDS": 120})
     if name:
-        # Profile values remain outside the repository; environment credentials
-        # are deliberately not mixed into a selected profile.
+        # A named profile supplies a complete connection configuration, avoiding a
+        # mixture of profile settings and credentials for a different account.
         kw["connection_name"] = name
         return kw
     missing = [k for k in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_AUTHENTICATOR")

@@ -1,4 +1,4 @@
-"""Build and measure an isolated 10M-row studio without replacing ANALYTICS."""
+"""Build and measure the isolated 10M-row dataset alongside the original ANALYTICS source."""
 from __future__ import annotations
 import argparse
 import json

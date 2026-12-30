@@ -1,4 +1,4 @@
-"""Generate a separate local Snowflake Import report for the ingestion proof."""
+"""Create a native Power BI Import project that reads the connected ingestion test from Snowflake."""
 from __future__ import annotations
 import argparse
 import json

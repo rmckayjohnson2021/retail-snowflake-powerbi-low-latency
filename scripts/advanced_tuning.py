@@ -1,8 +1,7 @@
-"""Compare full rollup rebuilds with transactional Stream-driven maintenance.
+"""Compare full daily rollups with Stream-driven maintenance on isolated 10M-row clones.
 
-Only a fresh TUNING_STUDIO schema is mutated. Original 10M objects stay read-only.
-All raw results and profiles default to ignored local storage.
-"""
+Each batch exercises corrections, moved groups, cancellations, and new sales.
+Profiles and full-result reconciliation show how the alternatives behave."""
 from __future__ import annotations
 import argparse
 from datetime import date,datetime,timezone
@@ -71,7 +70,7 @@ def gold_state(cur,table='AGG_INCREMENTAL'):
 
 
 def profile(cur,query_id):
-    # Optional telemetry: an unavailable profile must never imply a zero scan.
+    # Missing profiles are recorded as unavailable rather than as zero scan work.
     try:
         rows=scale_studio.records(cur,"SELECT OPERATOR_TYPE,OPERATOR_STATISTICS,OPERATOR_ATTRIBUTES FROM TABLE(GET_QUERY_OPERATOR_STATS('"+query_id+"'))")
         for row in rows:

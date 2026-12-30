@@ -1,8 +1,7 @@
-"""Profile-driven follow-up: append-only outbox and one server-side transaction.
+"""Maintain retail rollups from an append-only change journal in a Snowflake procedure.
 
-An isolated clone supplies identical facts. Source mutations and signed journal
-rows commit together. A single-writer batch ledger rejects duplicate delivery.
-"""
+Fact updates and signed before/after images commit together. The serialized
+writer records completed batches so duplicate delivery leaves the state intact."""
 from __future__ import annotations
 import argparse
 from datetime import datetime,timezone

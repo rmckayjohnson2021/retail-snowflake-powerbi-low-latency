@@ -1,12 +1,9 @@
-"""Matched full/procedure/single-MERGE comparison on the same journal batches.
+"""Compare full rollups, a journal procedure, and a direct aggregate MERGE.
 
-Requires the completed journal experiment. Each consumer owns an independent
-stream offset. Input and reconciliation checks are outside every timed variant;
-the direct variant includes its affected-date lookup and atomic MERGE.
-The benchmark serializes source writes and both consumers and explicitly opts
-into serialized_batch mode. The reusable consumer defaults to one transaction
-around the lookup and MERGE so concurrent writers cannot invalidate the date set.
-"""
+The batch runner serializes writes and consumers. Each consumer has its own
+Stream offset, and the direct timing includes its affected-date lookup.
+The reusable consumer defaults to a shared transaction snapshot around that
+lookup and MERGE, keeping the date set consistent when other writers commit."""
 from __future__ import annotations
 import argparse
 from datetime import datetime,timezone

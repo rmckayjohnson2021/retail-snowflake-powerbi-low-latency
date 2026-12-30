@@ -1,4 +1,4 @@
-"""Replay fictional 30-minute incidents locally; never connect to Snowflake or Power BI."""
+"""Render fictional report-delay scenarios as a local dependency-timeline walkthrough."""
 from __future__ import annotations
 
 import argparse

@@ -1,0 +1,11 @@
+relationship RetailMonthly_DimRegion
+	fromColumn: RetailMonthly.REGION
+	toColumn: DimRegion.REGION
+
+relationship RetailMonthly_DimDepartment
+	fromColumn: RetailMonthly.DEPARTMENT_NAME
+	toColumn: DimDepartment.DEPARTMENT_NAME
+
+relationship RetailMonthly_DimDate
+	fromColumn: RetailMonthly.SALE_DATE
+	toColumn: DimDate.SALE_DATE

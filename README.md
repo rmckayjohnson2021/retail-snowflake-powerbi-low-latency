@@ -8,231 +8,154 @@
 
 # Retail Analytics Studio
 
-**From ten million sales lines to clearer retail decisions.**
+**Understand the stores. Test the promotion. Keep the profit in view.**
 
-A working demonstration of Snowflake engineering, Power BI semantic modeling,
-retail report design, and promotion scenario economics — backed by reproducible
-code, correctness checks, and measured SQL comparisons.
+Four working Power BI reports turn retail sales data into practical questions:
+which stores need attention, which promotions protect margin, and what would
+make a proposed change worth trying? Behind the reports, a Snowflake implementation
+shows how to check the data, handle updates, and investigate slow reporting.
 
-**[Explore the live studio](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/)**
-· **[See the reports](#report-gallery)**
-· **[Inspect the performance results](docs/scale-and-low-latency.md)**
+**[Explore the website](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/)**
+· **[Try a promotion scenario](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/#experiment)**
+· **[Troubleshooting & optimization](docs/troubleshooting/README.md)**
 
-| Data scale | Retail scope | SQL experiment | Scenario validation |
-|---|---|---|---|
-| **10,000,000** validated synthetic sales lines | **120** fictional stores · **12,000** products | **120** timed queries · **18** data checks | **1,280** native Power BI correctness checks |
+| Retail dataset | Business scope | Working reports |
+|---|---|---|
+| **10 million** validated synthetic sales lines in Snowflake | **120** fictional stores · **12,000** products | **3** operational reports + **1** Experiment Studio |
 
-Independent work by **Ryan M. Johnson**. All data is synthetic; no retailer's
-systems, customer information, sponsorship, or production results are represented.
+## Start with a decision
 
-## The business questions
+The **Retail Experiment Studio** is the centerpiece. Change a promotion's price,
+duration, reach, expected volume, or supplier savings and see how the economics
+move. Compare three scenarios, explore 40 price/volume combinations, and find the
+sales lift needed to break even.
 
-- **Executive performance:** Where are sales and margin moving, and which regions
-  or departments deserve attention?
-- **Store operations:** Which stores lag the chain, and is revenue growth
-  translating into better margin?
-- **Promotion economics:** How do discounts, promotional mix, and SKU performance
-  affect gross profit?
-- **Decision support:** What would a promotion need to achieve to improve
-  contribution after incremental costs?
-- **Report responsiveness:** What causes the delay, and how do we prove that an
-  optimization addresses it?
+![Retail Experiment Studio in Power BI Desktop, with promotion assumptions, contribution drivers, store comparisons, and a sensitivity grid](docs/images/reports/report4-1.png)
 
-## The flagship: Retail Experiment Studio
-
-**Test the upside. Protect the margin.**
-
-Eight assumptions drive a native Power BI decision workspace: duration, exposure,
-price, gross volume, substitution, unit cost, variable expense, and fixed expense.
-Explore 40 price/volume combinations, follow the profit frontier, inspect
-contribution drivers, rank stores, and compare independent live/A/B scenarios.
-
-![Retail Experiment Studio running in Power BI Desktop](docs/images/reports/report4-1.png)
-
-The opening case makes a useful tradeoff visible: projected sales rise by about
-**$19,268**, while contribution falls by **$16,814** after test expenses. The report
-calculates the break-even volume hurdle rather than treating revenue growth as
-success.
+The opening example makes the decision concrete: projected sales rise by about
+**$19,268**, but contribution falls by **$16,814** after test expenses. More revenue
+alone does not make it a better promotion. The report explains the drivers and
+the break-even hurdle.
 
 <details>
-<summary><strong>See the native three-scenario comparison</strong></summary>
+<summary><strong>See three scenarios side by side</strong></summary>
 
-![Independent live, A, and B scenarios in native Power BI](docs/images/reports/report4-2.png)
+![Native Power BI comparison of the live scenario and two independent alternatives](docs/images/reports/report4-2.png)
+
+Each alternative has its own assumptions. The comparison makes it easier to
+discuss the tradeoff rather than remember numbers from earlier selections.
 
 </details>
 
-The native project contains two branded pages, 344 measures, preset/reset actions,
-an actionable sensitivity surface, and synchronized scope. Its financial logic
-passed 1,280 native checks; representative interactions were exercised in Desktop.
-These verify scenario arithmetic, not demand elasticity or causal promotion lift.
+The model's arithmetic passed **1,280 native Power BI correctness checks**.
+These check the calculations; they do not predict customer demand or prove
+promotional lift.
 
-**[Open the final native project and guide](powerbi/reports/experiment-lab/README.md)**
-· **[Try the browser companion](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/#experiment)**
+## Choose how to explore
 
-## Report gallery
+1. **Try it in your browser.** The [scenario companion](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/#experiment)
+   needs no installation. It uses the same scenario economics in a separate
+   browser implementation.
+2. **Open the Power BI reports.** [Download all four projects](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/#downloads)
+   or use the source links below. The [Power BI guide](powerbi/README.md) explains
+   first-open refresh and expected totals.
+3. **Inspect the engineering.** Start with the [troubleshooting README](docs/troubleshooting/README.md)
+   for the investigation, incremental improvements, practical tips, and evidence.
 
-Actual Power BI Desktop captures supplied after the reports were saved. These
-are not HTML mockups. Select an image to inspect it at full size.
+## Four reports, one retail story
 
-### 01 · Executive Retail Overview
-
-Sales, gross profit, weighted margin, units, promotional mix, regional contribution,
-and current/prior-year trends.
-
-![Executive Retail Overview in Power BI Desktop](docs/images/reports/report1.png)
-
-### 02 · Store Operations
-
-Store performance, average basket value, chain-margin comparisons, sales versus
-margin, and regional monthly patterns.
-
-![Store Operations in Power BI Desktop](docs/images/reports/report2.png)
-
-### 03 · Promotion & SKU Performance
-
-Promotional sales, discounts, weighted promotional/regular margins, seasonal mix,
-and SKU comparisons across 12,000 synthetic products.
-
-![Promotion and SKU Performance in Power BI Desktop](docs/images/reports/report3.png)
-
-[Download all four native reports from the website](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/#native-reports).
-The final Experiment Studio source is also included here.
-
-## What the work proves
-
-| Area | Implemented and verified | Boundary |
+| Report | Question it helps answer | Editable project |
 |---|---|---|
-| **Snowflake engineering** | Actual 10M-row generation, dimensions, ordered detail, daily aggregates, reconciliation, cost controls | Generated data; no SAP or retailer-source integration |
-| **SQL optimization** | Same warehouse, filters, definitions, and matching results across 120 timed queries | Warm SQL client timings; improvements vary by workload |
-| **Incremental Snowflake engineering** | Transactional change journal, independent Streams, aggregate MERGE, actual operator profiles, rollback and duplicate checks | Matched 10M aggregate-maintenance experiment; serialized batches, separate from Power BI latency |
-| **Original Power BI reports** | Native reports, semantic models, DAX, filtering, scenario logic, financial checks | Fixed Import snapshots; connected ingestion demonstrated separately |
-| **Connected ingestion** | External CSV load, version-aware merge, captured Snowflake connector refresh, recent-only Desktop update, duplicate replay | Separate 100-row proof; Service scheduling and incremental policies remain future work |
-| **Performance investigation** | Runnable diagnostic exercise, capture worksheet, prepared source diagnostics | Incident durations are explicitly simulated |
-| **Public delivery** | Hosted scenario companion, report screenshots, downloads, source, evidence | Browser companion uses JavaScript, separate from the native Power BI engine |
+| **01 · Executive Retail Overview** | Where are sales and profit moving, and which regions deserve attention? | [Executive Overview](powerbi/dashboards/executive-overview/ExecutiveOverview.pbip) |
+| **02 · Store Operations** | Which stores lag the chain, and is growth translating into margin? | [Store Operations](powerbi/dashboards/store-operations/StoreOperations.pbip) |
+| **03 · Promotion & SKU Performance** | How do discounts, product mix, and promotional sales affect profit? | [Promotion Performance](powerbi/dashboards/promotion-performance/PromotionPerformance.pbip) |
+| **04 · Retail Experiment Studio** | What would a proposed promotion need to achieve to improve contribution? | [Experiment Studio and guide](powerbi/reports/experiment-studio/README.md) |
 
-The reports exercise model relationships, DAX, filter context, reconciliation,
-and interactive economics. Their data is a fixed snapshot.
-An embedded snapshot does **not** establish a live Snowflake-to-Power BI ingestion
-pipeline. The snapshots derive from reconciled Snowflake exports; the 10M-row SQL
-benchmark is separate.
+<details>
+<summary><strong>View the three operational reports</strong></summary>
 
-**A separate connected proof now closes the external-file-to-report gap.**
-A 100-line CSV was loaded into Snowflake and refreshed into a native Power BI
-Import model. A correction, cancellation, and two new sales changed the report
-to **101 active lines, $6,313 in sales, and $2,525.20 in gross profit**. Only the
-recent table refreshed; the historical table's processing timestamp stayed
-unchanged. Snowflake query history confirms the date filter reached the source.
-Replaying the delivery changed zero target rows.
+### Executive Retail Overview
 
-![Connected Power BI report after the reconciled update](docs/images/reports/connected-ingestion.jpg)
+Sales, gross profit, weighted margin, regional comparisons, and monthly trends.
 
-The monitor rose by **0.09 credits** during this bounded exercise; the warehouse
-was suspended afterward. Rounded monitor readings can lag billing.
-See the [execution evidence and reproduction guide](docs/ingestion-validation-plan.md).
-This proves a small connected flow and selective Desktop refresh. Scheduled
-Service refresh and a deployed incremental refresh policy remain separate work.
+![Executive Retail Overview running in Power BI Desktop](docs/images/reports/report1.png)
 
-## Measured performance, with the complete comparison
+### Store Operations
 
-The isolated 10M schema contains baseline detail, date/store-ordered detail, and
-**1,376,154** daily aggregates. Eighteen checks passed; the original 1M source
-was preserved.
+Store performance, basket value, margin comparisons, and regional patterns.
 
-| Workload | Baseline median | Aggregate median | Observation |
-|---|---:|---:|---|
-| Week / store | 168.43 ms | 120.16 ms | Lower median; worse exploratory tail |
-| Month / department | 208.30 ms | 222.28 ms | Aggregate median was slower |
-| Quarter / region | 278.26 ms | 189.74 ms | Lower median |
-| Year over year | 301.71 ms | 143.53 ms | **52.4% lower median** in this run |
+![Store Operations running in Power BI Desktop](docs/images/reports/report2.png)
 
-One Gen1 X-Small warehouse; ten repetitions per combination; 12 warm-ups;
-persisted result reuse disabled. Warehouse data cache remained possible. All
-ordered result fingerprints matched. With ten samples, nearest-rank p95 is the
-maximum; server/pruning/cache telemetry was not captured.
+### Promotion & SKU Performance
 
-These are **SQL client times**, not Power BI rendering or refresh times. They
-do not establish a fix for a thirty-minute production dashboard.
+Promotional mix, discounts, weighted margins, and product-level comparisons.
 
-**[Full methodology and all three variants](docs/scale-and-low-latency.md)**
-· **[All 120 sanitized samples](docs/evidence/10m-sql-benchmark.json)**
-· **[Data validation evidence](docs/evidence/10m-scale.json)**
+![Promotion and SKU Performance running in Power BI Desktop](docs/images/reports/report3.png)
 
-## Investigating a thirty-minute dashboard
+</details>
 
-The [advanced Snowflake experiment](docs/advanced-snowflake-tuning.md) compares a
-full 10M-row aggregate rebuild with a journal procedure and an incremental MERGE.
-Query Profile shows **10,000,000 versus 22 input records** to the rollup operator.
-Median source/feed scan bytes fell from **110,660,096 to 11,776**; target reads
-and writes still apply. Final matched client medians were **2.55 s full rebuild,
-3.30 s procedure, and 2.40 s streamlined MERGE**. Every batch reconciled exactly.
-Rollback and duplicate delivery were checked. The modest elapsed-time difference
-and the slower procedure are included in the results.
+These are screenshots of saved native Power BI reports.
 
-The [performance playbook](docs/performance-investigation.md) distinguishes data
-refresh, page opening, slicer interaction, and stale data. It correlates Power BI
-traces with source activity, isolates one bottleneck, and verifies an equivalent
-before/after result.
+## Improve the data flow, one change at a time
 
-**[Try the hosted incident exercise](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/performance/).**
-It demonstrates why faster SQL can leave a report slow, and why a Snowflake-only
-change cannot accelerate an Import interaction that does not call Snowflake.
-Every incident and candidate duration is a chosen teaching input.
+| Change | Why it matters | What was verified |
+|---|---|---|
+| **Establish a trustworthy baseline** | Faster reporting is useful when the totals still mean the same thing. | 10M sales lines, financial calculations, relationships, and aggregate reconciliation. |
+| **Summarize common questions** | Daily totals can reduce repeated work over transaction detail. | 120 timed SQL queries with matching business results; some workloads improved and one aggregate median was slower. |
+| **Process the changes** | A correction should not require rebuilding every historical total. | A change journal and Snowflake Streams maintained affected groups from 22 change records. Every batch matched a full recomputation. |
+| **Prove a connected update** | A convincing report should also show how new data reaches it. | A separate CSV → Snowflake → Power BI test reconciled a correction, cancellation, two new sales, and duplicate delivery. |
 
-## Architecture: implemented versus next
+In the final matched maintenance comparison, median client times were **2.55 s
+for a full rebuild, 3.30 s for a procedure, and 2.40 s for the streamlined MERGE**.
+The modest difference and overlapping ranges are part of the result. These are
+SQL maintenance times, not Power BI page-load measurements.
 
-```mermaid
-flowchart LR
-    G[Deterministic synthetic generation] --> B[Snowflake baseline detail]
-    B --> O[Ordered detail]
-    O --> A[Daily aggregates]
-    B --> Q[Matched SQL checks and timings]
-    O --> Q
-    A --> Q
-    E[Reconciled 1M-derived exports] --> I[Embedded Power BI Import snapshots]
-    I --> R[Native retail reports and scenario studio]
-    F[External synthetic CSV deliveries] --> M[Snowflake version-aware merge]
-    M --> V[Filtered current-sales view]
-    V --> P[Separate connected Power BI proof]
-    A -. proposed aggregation mapping .-> C[Future composite model]
-    O -. proposed DirectQuery detail .-> C
-```
+The [troubleshooting README](docs/troubleshooting/README.md) explains what changed,
+why the first incremental design was slower, and how query profiles guided the
+next improvement.
 
-The analytical concepts transfer to SAP-sourced retail reporting: sales items,
-stores, products, prices, discounts, quantities, costs, and dates. This is not an
-SAP schema reproduction or extraction. Production ingestion additionally needs
-document keys, currency/units, pricing conditions, returns, cancellations, CDC,
-and late corrections.
+## What runs today
 
-## Run and inspect
+The four reports use fixed Import snapshots derived from the original 1M-row
+Snowflake source. Their models, filters, and scenarios run in Power BI Desktop.
+The separate 10M-row dataset supports the scale and SQL tuning experiments.
+
+A small **connected proof** also ran through Snowflake's actual Power BI
+connector: 100 initial sales lines became 101 active lines with **$6,313 sales**
+and **$2,525.20 gross profit**. Only recent data refreshed; history stayed intact.
+It demonstrates the update mechanism without turning the four saved reports
+into live-connected models. [See the capture and reproduction steps](docs/ingestion-validation-plan.md).
+
+All data is synthetic. The model uses familiar retail sales, store, product,
+discount, and cost concepts; it does not extract SAP data. Service scheduling,
+production concurrency, and end-to-end report latency are further validation
+steps. [Implementation status](docs/solution-status.md) records the details.
+
+## Find your way around
+
+| Location | What's there |
+|---|---|
+| [powerbi/](powerbi/) | The four native projects, model guidance, and theme |
+| [sql/](sql/) | Data generation, reconciliation, aggregates, and diagnostic queries |
+| [scripts/](scripts/) | Ingestion, tuning comparisons, report generation, and scenario arithmetic |
+| [docs/troubleshooting/](docs/troubleshooting/) | Slow-report investigation, optimization steps, and practical tips |
+| [docs/evidence/](docs/evidence/) | Recorded validation, SQL samples, and selected operator statistics |
+
+Local checks run without Snowflake compute:
 
 ```powershell
-# Local checks: no Snowflake connection or warehouse spend.
 python -m unittest discover -s tests -v
-
-# Regenerate the fictional incident walkthrough locally.
-python scripts/simulate_performance_incident.py
 ```
 
-For cloud execution, first follow the [connection guide](docs/snowflake-connection.md)
-and review the [benchmark protocol](docs/benchmark-protocol.md). The guarded
-[10M runner](scripts/scale_studio.py) verifies the dedicated X-Small warehouse and
-a cumulative monitor ceiling of at most two credits. Storage is outside that
-warehouse monitor; cloud commands consume resources.
+Cloud setup and reproduction are described in the
+[connection guide](docs/snowflake-connection.md) and
+[10M scale guide](docs/scale-and-low-latency.md).
 
-| Public source | Purpose |
-|---|---|
-| [`sql/`](sql/) | Generation, transformations, reconciliation, diagnostics |
-| [`scripts/`](scripts/) | Warehouse runner, scale experiment, financial logic, incident replay |
-| [`powerbi/`](powerbi/) | Final Studio source, model guidance, DAX, Power Query, themes |
-| [`docs/`](docs/) | Selected screenshots, measured evidence, methodology, ingestion plan |
-| [`tests/`](tests/) | Offline correctness and safety checks |
+## Let's talk retail analytics
 
-The final Studio source and core engineering code are included here. The
-website provides the larger native report download.
-
----
-
-**Ryan M. Johnson · 1:1 AgileTech Solutions**
-
-[Explore the portfolio](https://www.1to1agiletechsolutions.com/portfolio/)
-· [Discuss a retail analytics challenge](https://www.1to1agiletechsolutions.com/contact/)
+<table>
+<tr>
+<td width="112"><a href="https://www.1to1agiletechsolutions.com/about/"><img src="docs/images/people/ryan-johnson.png" alt="Ryan Johnson" width="96"></a></td>
+<td><strong>Ryan Johnson</strong><br>Founder &amp; Lead Product Strategist · 1:1 AgileTech Solutions<br><br>I built this studio to make the work easy to explore and the engineering easy to examine. Have a reporting challenge or an analytics role to discuss?<br><br><a href="https://www.1to1agiletechsolutions.com/contact/">Start a conversation</a> · <a href="https://www.linkedin.com/in/mckayjohnson/">Connect on LinkedIn</a></td>
+</tr>
+</table>

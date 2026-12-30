@@ -32,6 +32,9 @@ results/**/*.json
 
 # Local report development and generated previews.
 /powerbi/starters/
+/powerbi/dashboards/experiment-lab/
+/powerbi/dashboards/*/background.png
+/powerbi/dashboards/*/background.svg
 /powerbi/*-measures.dax
 /docs/demos/
 /docs/images/experiment-studio/

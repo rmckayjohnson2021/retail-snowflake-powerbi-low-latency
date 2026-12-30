@@ -1,4 +1,4 @@
--- Optional Snowsight worksheet; no account-level usage access required.
+-- Compares row counts and date/store clustering information in a Snowsight worksheet.
 USE WAREHOUSE RETAIL_LAB_WH;
 USE SCHEMA RETAIL_ANALYTICS_LAB.ANALYTICS;
 SELECT 'BASELINE' AS TABLE_NAME, COUNT(*) AS ROWS FROM FACT_SALES_BASELINE

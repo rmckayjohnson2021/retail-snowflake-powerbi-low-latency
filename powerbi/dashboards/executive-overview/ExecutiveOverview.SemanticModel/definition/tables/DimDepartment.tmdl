@@ -1,0 +1,17 @@
+table DimDepartment
+	lineageTag: 910a1a97-bf0d-40dc-a49a-2a8fd76db622
+
+	column DEPARTMENT_NAME
+		dataType: string
+		lineageTag: 3be404be-a217-4233-a800-c99e82ac6dc7
+		summarizeBy: none
+		sourceColumn: DEPARTMENT_NAME
+
+	partition DimDepartment = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("LY6xCsMwDER/xWTo1K8Ioc0SCGQMGVT7WpsYC2Sn0H59U9nbuwd30rp2PT0+3Xb9ww5piDeEXsiaBgrND4hB4RZZKFYU/iIp3pHOWjQTxHpKLmSoH0GxeHMxPegodWrkI8NzdJomUFGYKZV2bEZTwu6wdWkBPZlrZ0lk9/PD7Qc=", BinaryEncoding.Base64), Compression.Deflate)), {"DEPARTMENT_NAME"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"DEPARTMENT_NAME", type text}}, "en-US")
+				in
+				    Typed

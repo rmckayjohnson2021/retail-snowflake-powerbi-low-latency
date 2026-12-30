@@ -1,0 +1,7 @@
+relationship ProductMonthly_DimDate
+	fromColumn: ProductMonthly.SALE_DATE
+	toColumn: DimDate.SALE_DATE
+
+relationship ProductMonthly_DimProduct
+	fromColumn: ProductMonthly.PRODUCT_KEY
+	toColumn: DimProduct.PRODUCT_KEY

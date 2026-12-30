@@ -1,4 +1,4 @@
--- Reporting permissions restricted to the dedicated lab.
+-- Read-only reporting access to the studio database, schemas, and warehouse.
 USE ROLE SECURITYADMIN;
 -- @statement
 CREATE ROLE IF NOT EXISTS RETAIL_LAB_REPORTER;

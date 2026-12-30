@@ -1,0 +1,17 @@
+table DimRegion
+	lineageTag: 7d6a6320-5652-42e1-a0b9-ccc292abe28f
+
+	column REGION
+		dataType: string
+		lineageTag: 103d35c2-d7d2-452a-a2cc-609e0e1fcd19
+		summarizeBy: none
+		sourceColumn: REGION
+
+	partition DimRegion = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45Wck7NKylKzFGK1YlWck0sLgEz/PKLSjLArPBUkFAsAA==", BinaryEncoding.Base64), Compression.Deflate)), {"REGION"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"REGION", type text}}, "en-US")
+				in
+				    Typed
