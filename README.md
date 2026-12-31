@@ -13,7 +13,7 @@
 **123× faster on the native Power BI store-decision query**
 
 That is the measured baseline-to-optimized improvement over the same 100M-line
-source, using monthly summaries and an imported decision model. The current
+source: **99.2% less query wait**, using monthly summaries and an imported decision model. The current
 source now contains **101 million sales lines** after a verified external delivery.
 [See the native comparison and evidence](docs/100m-performance-showcase.md#5-carry-the-improvement-into-power-bi).
 
@@ -29,6 +29,29 @@ shows how to check the data, handle updates, and investigate slow reporting.
 | Retail dataset | Business scope | Working reports |
 |---|---|---|
 | **100 million** validated baseline sales lines; **101 million** after an external delivery | **120** fictional stores · **12,000** products | **3** operational reports + **1** Experiment Studio |
+
+## The performance result, at a glance
+
+![Measured performance: 123 times faster native store-decision query, 6.7 times faster regional Snowflake query, 94 percent fewer partitions scanned, and 100 million sales lines represented by 2,880 monthly facts](docs/images/performance/performance-results.png)
+
+The improvement came from **removing repeated work at each layer**: organize
+detail so date filters skip history, calculate reusable monthly totals in
+Snowflake, then serve frequent store comparisons from a focused Power BI Import
+model. The full transaction history remains available in Snowflake.
+
+| Measured improvement | Before → after | Why it matters |
+|---|---|---|
+| **123× faster native store-decision query** | 1,718.0 → **13.9 ms median** | Less query wait when comparing store performance; a **99.2% reduction** for this query. |
+| **6.7× faster regional Snowflake query** | 826.5 → **123 ms median** | Prepared monthly totals avoid repeatedly calculating the same answer over transaction detail. |
+| **94% fewer detail partitions scanned** | 64 → **4** in a representative monthly query | A date filter skips most unrelated physical partitions. |
+| **34,722× fewer fact rows for monthly reporting** | 100,000,000 sales lines → **2,880 monthly store rows** | Supported store comparisons use a small, purpose-built fact table; detail stays at the source. |
+
+**240 measured query timings** across the two engines support the comparison.
+All **20,724 returned-value and label comparisons** in the native test matched.
+These are model-query and source-query measurements, each with its own clock.
+The row reduction changes reporting grain; it is not a byte-compression ratio.
+Page rendering, production concurrency, and a production thirty-minute incident
+remain separate validation work.
 
 ## Start with a decision
 
@@ -123,6 +146,18 @@ The store-decision query took **1,718 ms** over transaction detail, **1,046 ms**
 over the source summary, and **13.9 ms** with that summary imported. The same
 business calculations matched across all three variants, with ten measured
 repetitions and the local semantic cache cleared before each query.
+
+The gains extend across every tested business question:
+
+| Power BI question | Detail DirectQuery | Summary DirectQuery | Imported summary | Speedup vs. detail |
+|---|---:|---:|---:|---:|
+| Chain totals | 292.7 ms | 192.0 ms | **7.4 ms** | **40×** |
+| Regional performance by year | 533.4 ms | 292.5 ms | **7.4 ms** | **72×** |
+| Store performance by year | 540.3 ms | 323.9 ms | **11.3 ms** | **48×** |
+| Store-decision comparison | 1,718.0 ms | 1,046.5 ms | **13.9 ms** | **123×** |
+
+Values are medians, rounded for display. Each variant had ten measured runs;
+the native comparison used sequential variant blocks. Ratios use unrounded values.
 
 ![Actual native Power BI query medians for detail, source summaries, and an imported summary](docs/images/performance/100m-native-powerbi.png)
 

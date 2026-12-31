@@ -10,6 +10,39 @@ preserving the retail calculations. Ten measured runs per variant and 20,724
 returned-value/label comparisons support the result. The chart and walkthrough
 below show the intermediate improvement as well as the final result.
 
+![Performance results from the recorded evidence: 123 times faster native query, 6.7 times faster source query, and 94 percent fewer scanned detail partitions](../images/performance/performance-results.png)
+
+## The engineering payoff
+
+The store-decision query lost **99.2% of its baseline query wait**. That result
+came from two architectural changes: calculate monthly store totals once in
+Snowflake, then import those totals into Power BI for repeated comparisons.
+The source still retains the full transaction history.
+
+| Business question | Detail DirectQuery | Summary DirectQuery | Imported summary | Baseline → optimized |
+|---|---:|---:|---:|---:|
+| Chain totals | 292.7 ms | 192.0 ms | **7.4 ms** | **40× faster** |
+| Regional performance by year | 533.4 ms | 292.5 ms | **7.4 ms** | **72× faster** |
+| Store performance by year | 540.3 ms | 323.9 ms | **11.3 ms** | **48× faster** |
+| Store-decision comparison | 1,718.0 ms | 1,046.5 ms | **13.9 ms** | **123× faster** |
+
+Ten measured runs per query and variant; medians and ratios are rounded from
+the [native evidence](../evidence/100m-native-powerbi.json). The local semantic
+cache was cleared before every query; variants ran in sequential blocks.
+
+**The source improvements are substantial too.** The broad regional Snowflake
+query fell from **826.5 to 123 ms median**, a **6.7× speedup** at the same warehouse
+size. A representative monthly detail scan dropped from **64 partitions to 4**,
+approximately **94% fewer**. Matching the reporting grain reduced the fact-row
+requirement from **100 million lines to 2,880 monthly rows**, roughly **34,722×
+fewer fact rows** for supported monthly store questions.
+
+Those figures describe different improvements. Query durations, partition counts,
+and reporting grain are measured separately; the row ratio is not byte compression.
+The complete comparison includes a date-ordered query that was slower, and the
+incremental-maintenance experiment below includes a slower first design. Those
+results explain when each optimization helps.
+
 A report that “takes thirty minutes to load” can have several different problems.
 This guide explains how I would investigate the wait, then walks through the
 incremental improvements actually tested in the Retail Analytics Studio.
