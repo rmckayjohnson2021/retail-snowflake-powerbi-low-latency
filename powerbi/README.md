@@ -12,8 +12,39 @@ connection-specific copy locally; the four projects below remain portable
 snapshots that open without a Snowflake account.
 
 The matched store-decision query improved **123×**, from **1,718 ms baseline to
-13.9 ms optimized**. Those are measured native model-query medians; the linked
-comparison includes all four queries and their measurement conditions.
+13.9 ms optimized**—a **99.2% reduction in query wait**. Across all four tested
+business questions, the measured improvement ranged from approximately **40×
+to 123×**.
+
+![Measured native Power BI and Snowflake improvements over the 100M-line baseline](../docs/images/performance/performance-results.png)
+
+## What made it faster?
+
+The comparison first moves repeated calculations into **monthly Snowflake
+summaries**, then imports those summaries into a **focused Power BI model**.
+The underlying business calculations stay equivalent through each change.
+
+| Business question | Detail DirectQuery | Summary DirectQuery | Imported summary | Speedup |
+|---|---:|---:|---:|---:|
+| Chain totals | 292.7 ms | 192.0 ms | **7.4 ms** | **40×** |
+| Regional performance by year | 533.4 ms | 292.5 ms | **7.4 ms** | **72×** |
+| Store performance by year | 540.3 ms | 323.9 ms | **11.3 ms** | **48×** |
+| Store-decision comparison | 1,718.0 ms | 1,046.5 ms | **13.9 ms** | **123×** |
+
+These are native model-query medians from ten measured runs per query and
+variant, rounded for display. Ratios use unrounded values. The local semantic
+cache was cleared before every query; variants ran in sequential blocks.
+All **20,724 returned-value and label comparisons** matched. Page rendering is
+a separate measurement.
+
+The same engineering work improved the broad regional Snowflake query **6.7×**
+and reduced a representative monthly detail scan from **64 partitions to 4**.
+The imported model uses **2,880 monthly facts**, plus calendar and store tables;
+full transaction history remains in Snowflake. The
+[performance walkthrough](../docs/100m-performance-showcase.md) explains the
+source measurements, native refresh, and reporting-grain tradeoffs.
+
+## Choose a report
 
 | Report | Open this project | Why use it? |
 |---|---|---|
@@ -55,6 +86,9 @@ typically use Ctrl+click to run their action.
 - [Measures for the separate source comparison](measures.dax)
 - [Native report screenshots and browser companion](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/)
 
-The 10M-row SQL experiment is separate from these 1M-derived report snapshots.
-Aggregation routing, Service incremental refresh, and native before/after
-latency need their own connected-model measurements.
+The four portable projects use snapshots derived from the original 1M source.
+The separate connected comparison has measured native query medians and a
+reconciled refresh representing 101M current sales lines. Earlier 10M SQL
+experiments remain documented separately. Automatic composite aggregation
+routing, Service incremental refresh, page rendering, and production concurrency
+remain additional validation work.

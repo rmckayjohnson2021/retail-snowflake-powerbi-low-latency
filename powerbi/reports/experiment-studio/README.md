@@ -3,8 +3,8 @@
 **Test the upside. Protect the margin.**
 
 A branded Power BI scenario report for evaluating promotions, supplier savings,
-basket experiments, and price changes across 120 fictional stores. This is the
-polished Report 04 project, separate from the simpler starter.
+basket experiments, and price changes across 120 fictional stores. The two-page
+report connects promotion assumptions to sales, contribution, and break-even.
 
 ![Actual Power BI Desktop Experiment Studio](../../../docs/images/reports/report4-1.png)
 
@@ -27,7 +27,7 @@ These are actual Desktop captures:
 
 This report's refresh and scenario interactions use **zero Snowflake warehouse
 queries**. It is a local scenario snapshot, separate from the repository's live
-DirectQuery performance lab. No Power BI Service publication or website embed
+connected performance comparison. No Power BI Service publication or website embed
 has been performed.
 
 ## Explore a decision
@@ -115,3 +115,24 @@ The self-contained project can be opened and edited in Power BI Desktop.
 [Try the browser companion](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/#experiment)
 for the same scenario economics on the website. The companion uses JavaScript;
 this project uses the native Power BI engine.
+
+## How this fits the wider performance story
+
+The studio combines this decision-support report with measured data engineering.
+A separate connected **Store Operations** comparison improved its matched
+store-decision query from **1,718 ms to 13.9 ms median**, a **123× speedup**.
+Monthly Snowflake summaries and a focused Import model produced the improvement;
+all four tested queries improved by roughly **40–123×** with equivalent results.
+
+The larger Snowflake source now represents **101 million sales lines** after an
+external million-row delivery and a reconciled native refresh. The Experiment
+Studio keeps its original portable **1M-derived monthly snapshot**, so its
+scenario controls can be explored without a Snowflake account.
+
+The **1,280 native checks above validate this report's financial arithmetic**.
+The **123× benchmark measures the separate Store Operations model**. Together,
+they demonstrate scenario design, tested calculations, and an executed approach
+to improving retail reporting performance.
+
+[See the measured optimization stages](../../../docs/100m-performance-showcase.md)
+· [Explore the complete retail story](https://www.1to1agiletechsolutions.com/portfolio/retail-analytics-studio/)
