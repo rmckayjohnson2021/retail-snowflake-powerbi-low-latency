@@ -2,6 +2,14 @@
 
 **Find the wait. Make one useful change. Check the result.**
 
+**123× faster from baseline to optimized: 1,718 ms → 13.9 ms on the matched
+native Power BI store-decision query.**
+
+The improvement came from changing the reporting grain and storage choice while
+preserving the retail calculations. Ten measured runs per variant and 20,724
+returned-value/label comparisons support the result. The chart and walkthrough
+below show the intermediate improvement as well as the final result.
+
 A report that “takes thirty minutes to load” can have several different problems.
 This guide explains how I would investigate the wait, then walks through the
 incremental improvements actually tested in the Retail Analytics Studio.

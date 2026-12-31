@@ -10,6 +10,13 @@
 
 **Understand the stores. Test the promotion. Keep the profit in view.**
 
+**123× faster on the native Power BI store-decision query: 1,718 ms → 13.9 ms.**
+
+That is the measured baseline-to-optimized improvement over the same 100M-line
+source, using monthly summaries and an imported decision model. The current
+source now contains **101 million sales lines** after a verified external delivery.
+[See the native comparison and evidence](docs/100m-performance-showcase.md#5-carry-the-improvement-into-power-bi).
+
 Four working Power BI reports turn retail sales data into practical questions:
 which stores need attention, which promotions protect margin, and what would
 make a proposed change worth trying? Behind the reports, a Snowflake implementation

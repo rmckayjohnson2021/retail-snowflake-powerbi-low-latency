@@ -11,6 +11,10 @@ reconciled the external million-row delivery. The generator creates that
 connection-specific copy locally; the four projects below remain portable
 snapshots that open without a Snowflake account.
 
+The matched store-decision query improved **123×**, from **1,718 ms baseline to
+13.9 ms optimized**. Those are measured native model-query medians; the linked
+comparison includes all four queries and their measurement conditions.
+
 | Report | Open this project | Why use it? |
 |---|---|---|
 | Executive Retail Overview | [ExecutiveOverview.pbip](dashboards/executive-overview/ExecutiveOverview.pbip) | Find changes in sales, profit, and regional performance. |
