@@ -10,7 +10,7 @@
 
 **Understand the stores. Test the promotion. Keep the profit in view.**
 
-**123× faster on the native Power BI store-decision query: 1,718 ms → 13.9 ms.**
+**123× faster on the native Power BI store-decision query**
 
 That is the measured baseline-to-optimized improvement over the same 100M-line
 source, using monthly summaries and an imported decision model. The current
