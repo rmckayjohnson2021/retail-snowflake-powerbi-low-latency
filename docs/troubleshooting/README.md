@@ -15,11 +15,19 @@ records date ordering, monthly source summaries, and an external million-row
 delivery. The broad regional source query improved from 826.5 to 123 ms median;
 the complete chart also retains a workload where ordering was slower.
 
+The follow-through in Power BI is now measured too: **40–123× lower native query
+medians** across four matched model queries, using a monthly Import summary
+instead of detail DirectQuery. The store-decision query fell from 1,718 to 13.9 ms.
+The native current-source refresh reconciled at 101M represented sales lines.
+
+![Native Power BI query comparison with the local semantic cache cleared before every query](../images/performance/100m-native-powerbi.png)
+
 ![Matched Snowflake query medians over 100 million sales lines](../images/performance/100m-sql-comparison.png)
 
 The steps below explain the investigation and earlier connected experiments.
 The small connector capture proves refresh correctness; it is not the scale
-benchmark. Native comparisons for the larger connected page are being validated.
+benchmark. The larger native model-query comparisons are complete; end-to-end
+page rendering and production concurrency remain separate measurements.
 
 ## 1. Name the thing that's slow
 

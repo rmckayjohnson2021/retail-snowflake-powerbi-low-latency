@@ -2,6 +2,9 @@
 from __future__ import annotations
 import argparse
 import json
+from decimal import Decimal
+import math
+import statistics
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -75,9 +78,99 @@ def chart(evidence,path):
     path.parent.mkdir(parents=True,exist_ok=True);fig.savefig(path,dpi=160,facecolor='white');plt.close(fig)
 
 
+def native(source,target):
+    variants=('detail','summary','import')
+    blocks={v:json.loads((source/f'native-{v}-benchmark.json').read_text(encoding='utf-8-sig')) for v in variants}
+    current=json.loads((source/'native-current-inspect.json').read_text(encoding='utf-8-sig'))
+    if not all(b.get('reconciled') for b in (*blocks.values(),current)):
+        raise ValueError('Native source reconciliation is incomplete.')
+    reference={x['query']:x['values'] for x in blocks['detail']['samples'] if x['repetition']==-1}
+    comparisons=0
+    for block in blocks.values():
+        for sample in block['samples']:
+            expected=reference[sample['query']];actual=sample['values']
+            if len(expected)!=len(actual):raise ValueError('Native query row counts differ.')
+            for lhs,rhs in zip(expected,actual):
+                if lhs.keys()!=rhs.keys():raise ValueError('Native query columns differ.')
+                for key in lhs:
+                    if isinstance(lhs[key],(float,int)) and isinstance(rhs[key],(float,int)):
+                        tolerance=Decimal('0.000000001') if any(x in key for x in ('Margin','Share','YoY')) else Decimal('.005')
+                        if abs(Decimal(str(lhs[key]))-Decimal(str(rhs[key])))>tolerance:
+                            raise ValueError('Native business results differ: '+key)
+                    elif lhs[key]!=rhs[key]:raise ValueError('Native query labels differ.')
+                    comparisons+=1
+    queries=[]
+    for query in reference:
+        row=dict(query=query,results={})
+        for variant in variants:
+            values=[x['clientMs'] for x in blocks[variant]['samples'] if x['query']==query and x['repetition']>=0]
+            if len(values)!=10:raise ValueError('Expected ten measured native repetitions.')
+            row['results'][variant]=dict(repetitions=10,median_ms=round(statistics.median(values),3),
+                p95_ms=round(sorted(values)[math.ceil(.95*len(values))-1],3),
+                min_ms=round(min(values),3),max_ms=round(max(values),3))
+        row['detail_to_import_ratio']=round(row['results']['detail']['median_ms']/row['results']['import']['median_ms'],3)
+        queries.append(row)
+    processing={}
+    for variant in ('summary','import','current'):
+        d=json.loads((source/f'native-processing-{variant}.json').read_text(encoding='utf-8-sig'))
+        processing[variant]={k:d[k] for k in ('variant','mode','nativeProcessingMs','observedAtUtc')}
+    history=json.loads((source/'native-source-history-private.json').read_text())
+    source_queries={}
+    for view in ('REPORT_DETAIL','REPORT_MONTHLY','REPORT_CURRENT_MONTHLY'):
+        rows=[x for x in history if view in x['query_text']]
+        selects=[x for x in rows if x['query_text'].lstrip().upper().startswith('SELECT')]
+        source_queries[view]=dict(selects_observed=len(selects),selects_with_nonzero_scan=sum(bool(x['bytes_scanned']) for x in selects),
+                                 maximum_rows_returned=max((x['rows_produced'] for x in selects),default=None))
+    cache=source/'reports-v2/detail/StoreOperations.SemanticModel/.pbi/cache.abf'
+    result=dict(observed_at_utc=current['observedAtUtc'],synthetic=True,
+        kind='Actual native Power BI Desktop semantic-model query comparison',tables=3,measures=24,
+        measured_queries=120,warmup_queries=12,numeric_and_label_comparisons=comparisons,
+        all_variant_results_match=True,method='Three sequential variant blocks; four matched DAX queries; one warm-up and ten measured repetitions; native semantic cache cleared before every query.',
+        warehouse='Gen1 Medium for both DirectQuery variants; warehouse data cache available; source SELECT scans confirm computation.',
+        queries=queries,initial_totals=blocks['import']['totals'],current_totals=current['totals'],
+        native_processing=processing,native_source_selects=source_queries,
+        saved_import_cache_bytes=cache.stat().st_size if cache.exists() else None,
+        limits=['ADOMD client round trips include DAX and connector work; they do not measure page rendering.',
+                'The Import model holds monthly summaries, not 100M transaction rows.',
+                'Model source and storage mode were changed explicitly; automatic composite aggregation routing is not claimed.',
+                'Variant blocks ran in fixed order; cold startup and production concurrency were not benchmarked.',
+                'The final 101M reconciliation switches to the delivered current summary; it is not a deployed Service incremental refresh policy.',
+                'Saved ABF cache size is an on-disk artifact measurement, not loaded RAM or total PBIX size.'])
+    target.write_text(json.dumps(result,indent=2)+'\n')
+    return result
+
+
+def native_chart(evidence,path):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    labels={'all_totals':'Chain totals','year_region':'Year · regions',
+            'year_store':'Year · 120 stores','store_decisions':'Store decisions'}
+    colors={'detail':('Detail DirectQuery','#082D4A'),'summary':('Summary DirectQuery','#168BA4'),'import':('Summary Import','#00AFA0')}
+    fig,ax=plt.subplots(figsize=(12,6.9),facecolor='white');ax.set_facecolor('white')
+    y=np.arange(4);height=.23
+    for i,(variant,(title,color)) in enumerate(colors.items()):
+        values=[next(q['results'][variant]['median_ms'] for q in evidence['queries'] if q['query']==name) for name in labels]
+        bars=ax.barh(y+(i-1)*height,values,height=height*.88,label=title,color=color,zorder=3)
+        ax.bar_label(bars,labels=[f'{v:,.1f} ms' for v in values],padding=5,fontsize=10,color='#082D4A')
+    ax.set_yticks(y,list(labels.values()));ax.invert_yaxis();ax.set_xlim(0,2050)
+    ax.set_xlabel('Median native Power BI query round trip (milliseconds)',labelpad=13)
+    ax.grid(axis='x',color='#E5ECEF',zorder=0);ax.tick_params(axis='y',length=0,pad=12)
+    ax.legend(loc='upper right',frameon=False)
+    fig.suptitle('The same retail questions, measured in Power BI.',x=.035,y=.96,ha='left',fontsize=19,fontweight='bold',color='#082D4A')
+    fig.text(.035,.889,'100M-line source · 10 measured repetitions · local semantic cache cleared before every query',fontsize=11,color='#476171')
+    fig.text(.035,.033,'Actual Desktop semantic-model queries, not page-load durations. The Import model stores 2,880 monthly rows.',fontsize=9,color='#476171')
+    fig.subplots_adjust(left=.19,right=.96,top=.82,bottom=.15)
+    fig.savefig(path,dpi=160,facecolor='white');plt.close(fig)
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source',type=Path,default=ROOT/'.local/showcase-100m')
     a=p.parse_args();evidence=publish(a.source,ROOT/'docs/evidence/100m-showcase.json')
     chart(evidence,ROOT/'docs/images/performance/100m-sql-comparison.png')
+    if (a.source/'native-import-benchmark.json').exists():
+        measured=native(a.source,ROOT/'docs/evidence/100m-native-powerbi.json')
+        native_chart(measured,ROOT/'docs/images/performance/100m-native-powerbi.png')
     print('Published selected scale evidence and a measured query comparison chart.')

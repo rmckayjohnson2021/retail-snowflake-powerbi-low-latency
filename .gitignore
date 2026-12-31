@@ -58,3 +58,4 @@ results/**/*.json
 
 !/scripts/capture_ingestion_refresh.ps1
 !/scripts/prepare_ingestion_project.ps1
+!/scripts/measure_showcase_model.ps1

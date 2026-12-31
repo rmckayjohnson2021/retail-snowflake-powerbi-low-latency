@@ -104,50 +104,68 @@ behind the retail questions. Date ordering reduced a monthly detail scan from
 in **123 ms instead of 826.5 ms**: **6.7× faster median Snowflake query duration**,
 with the same financial results.
 
+<details>
+<summary><strong>See the measured Snowflake source-query comparison</strong></summary>
+
 ![Measured source-query comparison over 100 million synthetic sales lines](docs/images/performance/100m-sql-comparison.png)
+
+</details>
+
+**The next change improved native Power BI query medians by 40–123×.**
+The store-decision query took **1,718 ms** over transaction detail, **1,046 ms**
+over the source summary, and **13.9 ms** with that summary imported. The same
+business calculations matched across all three variants, with ten measured
+repetitions and the local semantic cache cleared before each query.
+
+![Actual native Power BI query medians for detail, source summaries, and an imported summary](docs/images/performance/100m-native-powerbi.png)
+
+These are measured model-query round trips, separate from page rendering. The
+imported fact has **2,880 monthly rows**; the transaction history stays in Snowflake.
 
 An external **one-million-row CSV** then grew the current source to **101 million
 lines**. Its incremental summary updated 120 month/store groups and matched a
 complete recomputation. Delivering the same file again loaded **zero extra rows**.
 The [100M performance walkthrough](docs/100m-performance-showcase.md) explains
-each change, its evidence, and where the larger model still needs native Power BI
-measurements. SQL timings above measure source queries, not page rendering.
+each change and its evidence, including native refresh reconciliation at
+**$2.691 billion in sales** after the delivery.
 
-The earlier experiments show how the approach developed:
+<details>
+<summary><strong>See the connected Store Operations report after the delivery</strong></summary>
+
+![Saved native Store Operations report connected to the 101M-row current source through a monthly Import summary](docs/images/reports/connected-store-101m.jpg)
+
+The page has the 2026 filter selected. Its $1.36 billion sales and $412.99 million
+gross profit reconcile with that year; the two-year current source totals are larger.
+
+</details>
 
 | Change | Why it matters | What was verified |
 |---|---|---|
-| **Establish a trustworthy baseline** | Faster reporting is useful when the totals still mean the same thing. | 10M sales lines, financial calculations, relationships, and aggregate reconciliation. |
-| **Summarize common questions** | Daily totals can reduce repeated work over transaction detail. | 120 timed SQL queries with matching business results; some workloads improved and one aggregate median was slower. |
-| **Process the changes** | A correction should not require rebuilding every historical total. | A change journal and Snowflake Streams maintained affected groups from 22 change records. Every batch matched a full recomputation. |
-| **Prove a connected update** | A convincing report should also show how new data reaches it. | A separate CSV → Snowflake → Power BI test reconciled a correction, cancellation, two new sales, and duplicate delivery. |
-
-In the final matched maintenance comparison, median client times were **2.55 s
-for a full rebuild, 3.30 s for a procedure, and 2.40 s for the streamlined MERGE**.
-The modest difference and overlapping ranges are part of the result. These are
-SQL maintenance times, not Power BI page-load measurements.
+| **Establish a trustworthy baseline** | Faster reporting is useful when the totals still mean the same thing. | 100M physical lines, financial calculations, relationships, whole baskets, and matching detail fingerprints. |
+| **Give dates a useful layout** | Period filters can skip unrelated history. | A representative month scanned 4 of 64 detail partitions; one ordered query remained slower. |
+| **Use a focused decision model** | Common store questions can use prepared monthly totals. | 120 matched source timings and 120 native Power BI timings, with equivalent answers. |
+| **Deliver and reconcile the next batch** | New sales should arrive without duplicating old ones. | A million-row external delivery, 120 monthly groups maintained, native totals reconciled, and zero extra rows on repeat delivery. |
 
 The [troubleshooting README](docs/troubleshooting/README.md) explains what changed,
-why the first incremental design was slower, and how query profiles guided the
-next improvement.
+including the earlier 10M journal experiment, why its first incremental design
+was slower, and how query profiles guided the next improvement.
 
 ## What runs today
 
 The four reports use fixed Import snapshots derived from the original 1M-row
 Snowflake source. Their models, filters, and scenarios run in Power BI Desktop.
 Separate 10M and 100M datasets support the SQL tuning experiments; the current
-large source has 101M rows after its external batch. Connected copies of Store
-Operations are being validated separately from the four saved snapshot reports.
+large source has 101M rows after its external batch. A separate connected Store
+Operations copy now runs on its monthly summary, has reconciled native values,
+and was saved and reopened successfully.
 
-A small **connected proof** also ran through Snowflake's actual Power BI
-connector: 100 initial sales lines became 101 active lines with **$6,313 sales**
-and **$2,525.20 gross profit**. Only recent data refreshed; history stayed intact.
-It demonstrates the update mechanism without turning the four saved reports
-into live-connected models. [See the capture and reproduction steps](docs/ingestion-validation-plan.md).
+An earlier [small connected proof](docs/ingestion-validation-plan.md) also checks
+corrections, cancellations, duplicate delivery, and selective recent-table refresh.
+It remains separate from the larger native comparison and the original four reports.
 
 All data is synthetic. The model uses familiar retail sales, store, product,
 discount, and cost concepts; it does not extract SAP data. Service scheduling,
-production concurrency, and end-to-end report latency are further validation
+production concurrency, and end-to-end page-rendering latency are further validation
 steps. [Implementation status](docs/solution-status.md) records the details.
 
 ## Find your way around

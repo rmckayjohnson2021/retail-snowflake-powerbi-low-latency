@@ -132,10 +132,58 @@ view, monthly DirectQuery view, and monthly Import view. The original four
 snapshot reports are preserved. A 16-GB desktop queries the 100M-row detail
 remotely; it does not import that history into memory.
 
-Native before/after report measurements are in progress. No new page-load,
-Import-refresh, Service-incremental-policy, or real-time SLA is established by
-the SQL table above. The earlier [small connected refresh](ingestion-validation-plan.md)
-remains a completed, separate connector proof.
+The native model comparison is complete: **120 timed Power BI DAX queries** over
+the same three-table, 24-measure Store Operations model. The local semantic cache
+was cleared before each query. Each variant had one warm-up and ten measured
+repetitions, in three sequential blocks. All returned business values matched.
+
+![Native Power BI query comparison over detail DirectQuery, summary DirectQuery, and summary Import](images/performance/100m-native-powerbi.png)
+
+| Representative model query | Detail DirectQuery | Summary DirectQuery | Summary Import |
+|---|---:|---:|---:|
+| Chain totals | 292.652 ms | 191.954 ms | **7.350 ms** |
+| Year by region | 533.370 ms | 292.525 ms | **7.357 ms** |
+| Year by 120 stores | 540.289 ms | 323.877 ms | **11.251 ms** |
+| Store decisions | 1,718.037 ms | 1,046.490 ms | **13.938 ms** |
+
+The store-decision query combines active stores, below-chain margin, top-store
+sales share, and a year-over-year calculation. Its median improved about **123×**
+from detail DirectQuery to summary Import. Across the four queries, that change
+improved median round trips approximately **40–123×**. This demonstrates the
+architectural benefit of keeping a small decision model local while retaining
+transaction history remotely.
+
+The native timings are ADOMD client round trips through the Desktop semantic
+model. They include calculation and, for DirectQuery, connector/source work.
+They are **not page-rendering durations**. Blocks ran in fixed order; cold
+startup and production concurrency were not benchmarked. Source history recorded
+nonzero scans for every captured SELECT over the measured views. Both DirectQuery
+variants used Gen1 Medium; the imported queries execute locally.
+
+Next, the same model refreshed from the delivered current summary. Native DAX
+reconciled **101,000,000 represented sales lines**, **20,200,000 baskets**,
+**$2,691,171,518.30 sales**, and **$814,873,253.08 gross profit**. The actual Import
+fact contains **2,880 monthly rows**, alongside 730 calendar rows and 120 stores.
+Source history confirms the current-summary fetch returned 2,880 rows.
+
+Processing the initial imported summary took **1.064 seconds**; processing the
+updated current summary took **1.431 seconds**, as measured around native model
+processing. These are single observations, separate from repeated query medians
+and from the earlier CSV upload/COPY timings. The saved three-table Import cache
+was **297,572 bytes** on disk; that file size does not measure loaded RAM or the
+complete report package.
+
+![Actual saved Store Operations report after the million-row delivery, with the 2026 filter selected](images/reports/connected-store-101m.jpg)
+
+The screenshot shows the **2026 filter**, so its $1.36 billion sales and $412.99
+million gross profit differ from the two-year source totals above. The connected
+copy was saved and reopened successfully. Its original snapshot captions were
+replaced only in this copy; the four earlier reports remain unchanged.
+
+No Service incremental refresh policy, automatic composite aggregation routing,
+thirty-minute incident resolution, or real-time SLA is established by these
+measurements. The earlier [small connected refresh](ingestion-validation-plan.md)
+also retains its separate correction/cancellation and selective-table evidence.
 
 One connector lesson already mattered: adding numeric type conversions in M
 prevented DirectQuery folding in this Desktop build. The corrected source
@@ -156,17 +204,50 @@ python scripts/showcase_100m.py benchmark --connection-name retail_lab --prompt-
 ```
 
 The [external delivery module](../scripts/showcase_ingestion.py) exposes
-`run(connection, output_directory)` using an authenticated connector connection.
+an equivalent command-line entry point:
+
+```powershell
+python scripts/showcase_ingestion.py --connection-name retail_lab --prompt-password
+```
+
 It preserves a completed delivery rather than resetting the source on rerun.
 The [report generator](../scripts/connected_store_report.py) creates separate
-local bindings from the saved native Store Operations project.
+local bindings from the saved native Store Operations project. Use `--variant
+current` for the delivered 101M monthly Import view and `--server` for your own
+Snowflake hostname. Connection bindings and caches remain local. The
+[native measurement script](../scripts/measure_showcase_model.ps1) operates only
+on an annotated local showcase model, verifies totals, changes the source/storage
+mode explicitly, and records the matched DAX queries.
+
+For a matched native rerun, use Medium for both DirectQuery variants and disable
+persisted result reuse for the benchmark user's new Snowflake sessions before
+opening the connected model. Record the prior user setting first; restore that
+value or its inheritance afterward. The measurement script clears the local
+semantic cache; the Snowflake setting controls a different cache.
+
+```sql
+ALTER WAREHOUSE RETAIL_LAB_WH SET WAREHOUSE_SIZE='MEDIUM';
+ALTER USER <benchmark_user> SET USE_CACHED_RESULT=FALSE;
+```
+
+With the local Desktop model port and the installed DAX Studio libraries, the
+sequence is `Benchmark`, `Summary`, `Benchmark`, `Import`, `Benchmark`, then
+`Current` for the delivered-source reconciliation. Each is an `-Action` value
+for the native script. Verify source SELECT profiles rather than assuming a
+cleared local cache also forced source computation. At completion, restore the
+user's prior cache setting, restore X-Small, and suspend the dedicated warehouse.
+If the setting was originally inherited, its restoration uses `ALTER USER
+<benchmark_user> UNSET USE_CACHED_RESULT`. These account controls are separate
+from the report's read-only reporting role.
 
 Observed cumulative monitor readings moved from **0.41 to 0.69 credits** through
-the scale build, source comparisons, and external delivery. Rounded readings can
+the scale build, source comparisons, and external delivery, then to **0.95 credits**
+after the native comparison and source-profile capture. Rounded readings can
 lag metering and exclude storage; this is not a final invoice. Compute was
 returned to X-Small and suspended after each source phase. The extra budget
 allows the test to run; unused credits are not a performance result.
 
 [Selected measurements and operator evidence](evidence/100m-showcase.json)
+· [Native Power BI measurements](evidence/100m-native-powerbi.json)
 · [Troubleshooting guide](troubleshooting/README.md)
 · [Implementation status](solution-status.md)

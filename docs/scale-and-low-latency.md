@@ -1,5 +1,9 @@
 # Ten-million-row scale and the path to low latency
 
+The newer [100M performance showcase](100m-performance-showcase.md) extends this
+work with a 101M current source, an external million-row delivery, and 120 native
+Power BI query timings. This page records the earlier 10M experiment.
+
 The Retail Analytics Studio now has **10,000,000 actual synthetic sales lines in
 Snowflake**, with a matched SQL comparison of baseline detail, ordered detail,
 and daily aggregates. This is an executed engineering demonstration. It is not

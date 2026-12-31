@@ -7,7 +7,7 @@ import re
 import shutil
 import uuid
 
-from connected_proof_report import label, write
+from connected_proof_report import label, write, literal, color
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT/'powerbi/dashboards/store-operations'
@@ -15,6 +15,7 @@ VARIANTS = {
     'detail': ('REPORT_DETAIL', 'directQuery', '100M SOURCE | CONNECTED DIRECTQUERY'),
     'summary': ('REPORT_MONTHLY', 'directQuery', '100M SOURCE | MONTHLY DIRECTQUERY'),
     'import': ('REPORT_MONTHLY', 'import', '100M SOURCE | CONNECTED MONTHLY IMPORT'),
+    'current': ('REPORT_CURRENT_MONTHLY', 'import', '101M SOURCE | CONNECTED MONTHLY IMPORT'),
 }
 
 
@@ -71,6 +72,14 @@ in
     for visual in overlays:
         obj = visual['visual']['objects']['text'][1]['properties']
         obj['fontColor']['solid']['color']['expr']['Literal']['Value'] = "'#082D4A'"
+        obj['verticalAlignment']=literal("'middle'")
+        fill='#FFFFFF' if visual['name'].endswith('Header') else '#F5F9FA'
+        visual['visual']['visualContainerObjects']['background']=[{'properties':{
+            'show':literal('true'),'color':color(fill),'transparency':literal('0D')}}]
+        visual['visual']['visualContainerObjects']['padding']=[{'properties':{
+            side:literal('0D') for side in ('top','left','right','bottom')}}]
+        visual['visual']['visualContainerObjects']['visualHeader']=[{'properties':{'show':literal('false')}}]
+        visual['visual']['objects']['fill'][1]['properties']['transparency']=literal('0D')
         write(page/'visuals'/visual['name']/'visual.json', visual)
     return target/'StoreOperations.pbip'
 

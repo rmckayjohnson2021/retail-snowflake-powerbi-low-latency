@@ -4,6 +4,13 @@ The studio contains four editable native projects. Each project has a `.pbip`
 file beside its `.Report` and `.SemanticModel` folders. Those folders belong
 together; the PBIP file is the entry point rather than a complete report on its own.
 
+The separate [100M connected comparison](../docs/100m-performance-showcase.md)
+now also runs in Desktop: transaction DirectQuery, monthly DirectQuery, and
+monthly Import were measured with matching values. Its current-source refresh
+reconciled the external million-row delivery. The generator creates that
+connection-specific copy locally; the four projects below remain portable
+snapshots that open without a Snowflake account.
+
 | Report | Open this project | Why use it? |
 |---|---|---|
 | Executive Retail Overview | [ExecutiveOverview.pbip](dashboards/executive-overview/ExecutiveOverview.pbip) | Find changes in sales, profit, and regional performance. |

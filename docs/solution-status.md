@@ -18,10 +18,25 @@ zero rows and preserved complete current-model fingerprints. One observed
 incremental MERGE took 1.118 s versus 1.568 s for a full monthly rebuild; those
 single-batch observations are separate from repeated query medians.
 
-The original schemas and four snapshot reports are preserved. New connected
-Store Operations copies have parsed models; native report validation is in
-progress. No new page-rendering, Import-refresh, or Service-policy result is
-claimed yet. [Full method and selected evidence](100m-performance-showcase.md).
+The original schemas and four snapshot reports are preserved. The separate
+connected Store Operations model now passed 120 native DAX timings, with the
+local semantic cache cleared before each query. The store-decision median was
+1,718.037 ms over detail DirectQuery, 1,046.490 ms over summary DirectQuery, and
+13.938 ms over summary Import. All compared values matched. The four queries
+improved approximately 40–123× from detail DirectQuery to summary Import. These
+are ADOMD query round trips, not page-rendering timings; variant blocks ran in
+fixed order.
+
+Native processing of the current monthly source took 1.431 s in one observation.
+Its values reconciled to 101M represented lines, 20.2M baskets, $2,691,171,518.30
+sales, and $814,873,253.08 gross profit. The actual imported model contains 2,880
+monthly facts, 730 dates, and 120 stores; source history confirms a 2,880-row current
+fetch. The three-table saved cache is 297,572 bytes on disk, not a RAM measurement.
+The connected copy saved and reopened correctly; its actual 2026-filter capture
+is published. Observed monitor 0.95 credits; X-Small/suspended and inherited cache
+setting restored. No Service-policy, automatic aggregation-routing, real-time
+SLA, or end-to-end page-render result is claimed.
+[Full method and selected evidence](100m-performance-showcase.md).
 
 ## Earlier completed work
 
@@ -55,10 +70,11 @@ The [execution guide and evidence](ingestion-validation-plan.md) records the
 source/model reconciliation and a cache-related refresh pitfall. This is a
 bounded correctness proof, separate from the original four offline reports and
 the 10M SQL experiment. Source and processing timestamps are captured; automated
-freshness and matched native performance benchmarks remain future measurements.
+freshness remains a further measurement. The larger 100M experiment above now
+adds native model-query comparisons and a current-source summary refresh.
 
 No SAP extraction, deployed incremental Service policy, verified composite
-aggregation routing, or native before/after latency result is claimed.
+aggregation routing, or native before/after page-rendering result is claimed.
 
 An advanced Snowflake experiment now compares full 10M aggregate rebuilds,
 standard Stream maintenance, an append-only journal procedure, and a streamlined

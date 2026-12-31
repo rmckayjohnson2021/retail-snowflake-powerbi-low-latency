@@ -1,0 +1,192 @@
+{
+  "observed_at_utc": "2026-12-31T00:01:09.0437879Z",
+  "synthetic": true,
+  "kind": "Actual native Power BI Desktop semantic-model query comparison",
+  "tables": 3,
+  "measures": 24,
+  "measured_queries": 120,
+  "warmup_queries": 12,
+  "numeric_and_label_comparisons": 20724,
+  "all_variant_results_match": true,
+  "method": "Three sequential variant blocks; four matched DAX queries; one warm-up and ten measured repetitions; native semantic cache cleared before every query.",
+  "warehouse": "Gen1 Medium for both DirectQuery variants; warehouse data cache available; source SELECT scans confirm computation.",
+  "queries": [
+    {
+      "query": "all_totals",
+      "results": {
+        "detail": {
+          "repetitions": 10,
+          "median_ms": 292.652,
+          "p95_ms": 325.78,
+          "min_ms": 284.654,
+          "max_ms": 325.78
+        },
+        "summary": {
+          "repetitions": 10,
+          "median_ms": 191.954,
+          "p95_ms": 244.629,
+          "min_ms": 168.837,
+          "max_ms": 244.629
+        },
+        "import": {
+          "repetitions": 10,
+          "median_ms": 7.35,
+          "p95_ms": 12.604,
+          "min_ms": 6.458,
+          "max_ms": 12.604
+        }
+      },
+      "detail_to_import_ratio": 39.817
+    },
+    {
+      "query": "year_region",
+      "results": {
+        "detail": {
+          "repetitions": 10,
+          "median_ms": 533.37,
+          "p95_ms": 1422.076,
+          "min_ms": 508.103,
+          "max_ms": 1422.076
+        },
+        "summary": {
+          "repetitions": 10,
+          "median_ms": 292.525,
+          "p95_ms": 421.22,
+          "min_ms": 270.517,
+          "max_ms": 421.22
+        },
+        "import": {
+          "repetitions": 10,
+          "median_ms": 7.357,
+          "p95_ms": 8.839,
+          "min_ms": 6.763,
+          "max_ms": 8.839
+        }
+      },
+      "detail_to_import_ratio": 72.498
+    },
+    {
+      "query": "year_store",
+      "results": {
+        "detail": {
+          "repetitions": 10,
+          "median_ms": 540.289,
+          "p95_ms": 791.744,
+          "min_ms": 508.66,
+          "max_ms": 791.744
+        },
+        "summary": {
+          "repetitions": 10,
+          "median_ms": 323.877,
+          "p95_ms": 751.971,
+          "min_ms": 284.59,
+          "max_ms": 751.971
+        },
+        "import": {
+          "repetitions": 10,
+          "median_ms": 11.251,
+          "p95_ms": 16.619,
+          "min_ms": 9.845,
+          "max_ms": 16.619
+        }
+      },
+      "detail_to_import_ratio": 48.021
+    },
+    {
+      "query": "store_decisions",
+      "results": {
+        "detail": {
+          "repetitions": 10,
+          "median_ms": 1718.037,
+          "p95_ms": 2511.185,
+          "min_ms": 1389.844,
+          "max_ms": 2511.185
+        },
+        "summary": {
+          "repetitions": 10,
+          "median_ms": 1046.49,
+          "p95_ms": 1421.154,
+          "min_ms": 993.808,
+          "max_ms": 1421.154
+        },
+        "import": {
+          "repetitions": 10,
+          "median_ms": 13.938,
+          "p95_ms": 19.046,
+          "min_ms": 12.761,
+          "max_ms": 19.046
+        }
+      },
+      "detail_to_import_ratio": 123.263
+    }
+  ],
+  "initial_totals": [
+    {
+      "[Lines]": 100000000,
+      "[Baskets]": 20000000,
+      "[NetSales]": 2653432148.54,
+      "[Cost]": 1849737172.42,
+      "[GrossProfit]": 803694976.12,
+      "[Units]": 174994811
+    }
+  ],
+  "current_totals": [
+    {
+      "[Lines]": 101000000,
+      "[Baskets]": 20200000,
+      "[NetSales]": 2691171518.3,
+      "[Cost]": 1876298265.22,
+      "[GrossProfit]": 814873253.08,
+      "[Units]": 177494811,
+      "[ModelFactRows]": 2880,
+      "[ModelDateRows]": 730,
+      "[ModelStoreRows]": 120
+    }
+  ],
+  "native_processing": {
+    "summary": {
+      "variant": "summary",
+      "mode": "DirectQuery",
+      "nativeProcessingMs": 359.5094,
+      "observedAtUtc": "2026-12-30T23:52:08.3593158Z"
+    },
+    "import": {
+      "variant": "import",
+      "mode": "Import",
+      "nativeProcessingMs": 1064.2687,
+      "observedAtUtc": "2026-12-30T23:53:09.7161568Z"
+    },
+    "current": {
+      "variant": "current",
+      "mode": "Import",
+      "nativeProcessingMs": 1430.7506,
+      "observedAtUtc": "2026-12-30T23:53:16.2058273Z"
+    }
+  },
+  "native_source_selects": {
+    "REPORT_DETAIL": {
+      "selects_observed": 99,
+      "selects_with_nonzero_scan": 99,
+      "maximum_rows_returned": 120
+    },
+    "REPORT_MONTHLY": {
+      "selects_observed": 116,
+      "selects_with_nonzero_scan": 116,
+      "maximum_rows_returned": 2880
+    },
+    "REPORT_CURRENT_MONTHLY": {
+      "selects_observed": 1,
+      "selects_with_nonzero_scan": 1,
+      "maximum_rows_returned": 2880
+    }
+  },
+  "saved_import_cache_bytes": 297572,
+  "limits": [
+    "ADOMD client round trips include DAX and connector work; they do not measure page rendering.",
+    "The Import model holds monthly summaries, not 100M transaction rows.",
+    "Model source and storage mode were changed explicitly; automatic composite aggregation routing is not claimed.",
+    "Variant blocks ran in fixed order; cold startup and production concurrency were not benchmarked.",
+    "The final 101M reconciliation switches to the delivered current summary; it is not a deployed Service incremental refresh policy.",
+    "Saved ABF cache size is an on-disk artifact measurement, not loaded RAM or total PBIX size."
+  ]
+}
